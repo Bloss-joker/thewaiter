@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>失业者公会 · 虚拟岗位广场</title>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/community.css">
+  <link rel="stylesheet" href="/messages.css">
+  <link rel="stylesheet" href="/auth.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <a href="#home" class="brand"><img src="/assets/logo.svg" alt="">失业者公会</a>
+      <nav aria-label="主导航">
+        <a href="#home" class="active">岗位广场</a>
+        <a href="#worlds">世界图鉴</a>
+        <a href="#forum">论坛</a>
+        <a href="#resume">伪简历</a>
+        <a href="#messages">消息<span class="badge" id="unread" hidden></span></a>
+        <a href="#saved" class="saved-link" aria-label="我的收藏"><span data-icon="bookmark"></span><span>我的收藏</span></a>
+      </nav>
+      <div class="utilities">
+        <div class="search">
+          <button type="button" data-action="search" aria-label="搜索" data-icon="search"></button>
+          <input type="search" enterkeyhint="search" id="q" autocomplete="off" placeholder="搜索岗位、世界、地点" aria-label="搜索岗位、世界、地点">
+          <kbd>/</kbd>
+          <button data-icon="close" type="button" data-action="clear" aria-label="清空搜索"></button>
+        </div>
+        <button class="primary" type="button" data-action="publish" aria-label="发布岗位"><span data-icon="plus"></span><span class="publish-text">发布岗位</span></button>
+        <button id="auth-open" type="button" aria-label="登录或注册" hidden>登录<span> / 注册</span></button>
+        <div class="relative">
+          <button class="profile-toggle" aria-label="个人菜单" aria-expanded="false" aria-controls="personal" data-action="profile-menu">
+            <span id="me"></span><span data-icon="down"></span>
+          </button>
+          <div id="personal" hidden class="dropdown">
+            <b id="my-name"></b>
+            <span id="account-email" hidden></span>
+            <button id="account-access" hidden><span data-icon="user"></span>登录 / 注册</button>
+            <a href="#resume"><span data-icon="paper"></span>我的伪简历</a>
+            <a href="#mine"><span data-icon="case"></span>我的发布</a>
+            <a href="#saved"><span data-icon="bookmark"></span>我的收藏</a>
+            <button data-action="profile"><span data-icon="user"></span>编辑资料</button>
+            <button data-action="about"><span data-icon="info"></span>公会守则</button>
+            <button id="account-exit" hidden><span data-icon="logout"></span>退出登录</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div id="board">
+    <section id="hero">
+      <div class="intro">
+        <h1><img src="/assets/headline.svg" alt="去异世界上班吧！"><svg aria-hidden="true"><use href="/assets/items.svg#star"/></svg></h1>
+        <p>现实可以失业，想象力永不下岗。</p>
+        <button type="button" class="random" data-action="random"><svg aria-hidden="true"><use href="/assets/items.svg#dice"/></svg>随机逛逛</button>
+      </div>
+    </section>
+    <div id="section-title" hidden></div>
+    <div id="filters">
+      <div id="categories" aria-label="世界类型"></div>
+      <div class="tools">
+        <div class="relative">
+          <button id="sort-button" data-action="sort-menu" aria-controls="sorting" aria-expanded="false"><span data-icon="sort"></span><span id="sort-text">最新发布</span><span data-icon="down"></span></button>
+          <div id="sorting" hidden class="dropdown"></div>
+        </div>
+        <div id="layout" aria-label="切换布局">
+          <button type="button" aria-label="卡片视图" title="卡片视图" data-action="layout" data-value="grid" data-icon="grid" aria-pressed="true"></button>
+          <button type="button" aria-label="列表视图" title="列表视图" data-action="layout" data-value="list" data-icon="list" aria-pressed="false"></button>
+        </div>
+      </div>
+    </div>
+    <div id="results" class="jobs"><div class="empty" role="status">正在读取公会公告…</div></div>
+    <button id="more" class="secondary" type="button" hidden data-action="more">加载更多<span data-icon="down"></span></button>
+    </div>
+    <section id="community" hidden></section>
+    <footer><span>失业者公会 · 所有岗位纯属虚构</span><button data-action="about">公会守则</button></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <dialog id="confirm" aria-labelledby="check-title"></dialog>
+  <dialog id="auth" aria-labelledby="auth-title">
+    <div class="auth-cover">
+      <button id="auth-close" type="button" aria-label="关闭" data-icon="close"></button>
+      <h2 id="auth-title">欢迎回到公会</h2>
+      <p>现实可以失业，想象力永不下岗。</p>
+    </div>
+    <div class="auth-main">
+      <div class="auth-tabs" aria-label="邮箱验证方式">
+        <button type="button" data-purpose="login" aria-pressed="true">邮箱登录</button>
+        <button type="button" data-purpose="register" aria-pressed="false">注册账号</button>
+      </div>
+      <form id="auth-form">
+        <label id="nick-field" hidden>公会昵称
+          <input type="text" name="nickname" maxlength="20" autocomplete="nickname" placeholder="给自己取个名字">
+        </label>
+        <label>邮箱地址
+          <input name="email" type="email" placeholder="输入你的邮箱" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <div>
+          <label for="otp">邮箱验证码</label>
+          <div class="code-row">
+            <input id="otp" type="text" name="code" autocomplete="one-time-code" placeholder="6 位数字" required maxlength="6" inputmode="numeric" pattern="[0-9]{6}">
+            <button type="button" id="request-code">获取验证码</button>
+          </div>
+        </div>
+        <p id="auth-notice" role="status" hidden></p>
+        <details id="mail-help" hidden>
+          <summary>发信邮箱尚未配置</summary>
+          <p>管理员可在项目目录用 PowerShell 运行 <code>.\setup-mail.ps1</code>，按提示设置发信邮箱后重启论坛。普通访客可以继续逛公会。</p>
+        </details>
+        <button id="verify-code" class="primary" type="submit">登录</button>
+        <p id="auth-note"></p>
+      </form>
+    </div>
+  </dialog>
+  <dialog id="voice" aria-label="语音通话"></dialog>
+  <audio autoplay id="voice-audio"></audio>
+  <div id="toast" role="status" popover="manual"></div>
+  <noscript>请启用 JavaScript 来浏览论坛。</noscript>
+</body>
+</html>

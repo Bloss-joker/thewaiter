@@ -1,0 +1,290 @@
+[
+  {
+    "number": 1,
+    "kind": "公告",
+    "author": "公会值班员",
+    "avatar": 7,
+    "body": "世界频道开张，先把打卡机搬走了。来聊聊最近的脑洞，也欢迎纯吐槽。\n所有岗位都是虚构的。别贴真实简历、联系方式或公司内部信息，遇到索要转账的消息不要理会。",
+    "minutesAgo": 6,
+    "likes": 52,
+    "replies": [
+      {
+        "author": "海上列车长",
+        "avatar": 4,
+        "body": "打卡机我收了，改个吐司机放在候车室。",
+        "minutesAgo": 5
+      },
+      {
+        "author": "周五永久居民",
+        "avatar": 3,
+        "body": "两片全麦，谢谢。",
+        "minutesAgo": 3
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "kind": "吐槽",
+    "author": "风车转不动",
+    "avatar": 1,
+    "body": "去面试史莱姆饲养员，问我能不能接受弹性工作。我以为他说的是史莱姆。",
+    "minutesAgo": 12,
+    "likes": 36,
+    "replies": [
+      {
+        "author": "半瓶南瓜汁",
+        "avatar": 3,
+        "body": "能弹回来吗？主要是下班时间。",
+        "minutesAgo": 10
+      },
+      {
+        "author": "风车转不动",
+        "avatar": 1,
+        "body": "刚问了，只往后弹。",
+        "minutesAgo": 7
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "kind": "系统",
+    "author": "公会系统",
+    "avatar": 6,
+    "body": "平行星期八已接入世界频道。当地时间周日 23:59 将自动回拨至周六 09:00，请旅客自行决定是否返程。",
+    "minutesAgo": 18,
+    "likes": 14,
+    "replies": [
+      {
+        "author": "周五永久居民",
+        "avatar": 3,
+        "body": "不回了，行李寄到楼下。",
+        "minutesAgo": 13
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "kind": "脑洞",
+    "author": "迟到的彗星",
+    "avatar": 5,
+    "body": "想开一家「空窗期照相馆」。给这段时间做过的小事拍证件照。第一张拍我养活的那盆薄荷，第二张拍我爸终于学会的视频通话。",
+    "minutesAgo": 26,
+    "likes": 46,
+    "replies": [
+      {
+        "author": "南方的邮差",
+        "avatar": 0,
+        "body": "我想拍一锅没煮糊的饭，能加急冲印吗？",
+        "minutesAgo": 21
+      },
+      {
+        "author": "迟到的彗星",
+        "avatar": 5,
+        "body": "可以，带锅来。",
+        "minutesAgo": 19
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "kind": "求助",
+    "author": "走错片场",
+    "avatar": 4,
+    "body": "第一次去霍格沃茨上夜班，楼梯把我带回了宿舍。请问今天的考勤要找谁补签？",
+    "minutesAgo": 39,
+    "likes": 12,
+    "replies": [
+      {
+        "author": "猫头鹰已读",
+        "avatar": 2,
+        "body": "让画像做个证就行。别找三楼那幅，他比你睡得早。",
+        "minutesAgo": 33
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "kind": "闲聊",
+    "author": "半个橘子",
+    "avatar": 6,
+    "body": "失业第 42 天，终于坐完了家门口那趟公交的全程。终点站有海，还有一家只卖炸豆腐的店。",
+    "minutesAgo": 67,
+    "likes": 28,
+    "replies": [
+      {
+        "author": "山间散仙",
+        "avatar": 1,
+        "body": "替我多吃一份。上份工作干了三年，都没走过公司后面那条小路。",
+        "minutesAgo": 58
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "kind": "公告",
+    "author": "公会值班员",
+    "avatar": 7,
+    "body": "本期征集「给没用的天赋找份工作」。能徒手揭开酸奶盖还不沾到手？请来应聘月球样本拆封员。想好职称就去岗位广场发一帖。",
+    "minutesAgo": 92,
+    "likes": 25,
+    "replies": [
+      {
+        "author": "地下城老许",
+        "avatar": 4,
+        "body": "我能听出电梯是上来还是下去。",
+        "minutesAgo": 86
+      },
+      {
+        "author": "走错片场",
+        "avatar": 4,
+        "body": "欢迎入职，浮空城交通调度部还缺人。",
+        "minutesAgo": 79
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "kind": "吐槽",
+    "author": "方块木匠",
+    "avatar": 1,
+    "body": "村民让我写周报。我把修好的桥指给他看，他说能不能再写一份用来证明桥修好了的材料。现在我正在拆桥录视频。",
+    "minutesAgo": 132,
+    "likes": 61,
+    "replies": [
+      {
+        "author": "风车转不动",
+        "avatar": 1,
+        "body": "先把村民放在桥对岸。",
+        "minutesAgo": 102
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "kind": "脑洞",
+    "author": "一小片海",
+    "avatar": 6,
+    "body": "有没有人想和我搭个「黄昏保管处」？加班错过日落的人，第二天凭一张地铁票，就能换回昨天那十分钟的晚霞。",
+    "minutesAgo": 185,
+    "likes": 19,
+    "replies": [
+      {
+        "author": "海上列车长",
+        "avatar": 4,
+        "body": "海上列车的废票能用吗？我攒了一抽屉。",
+        "minutesAgo": 181
+      },
+      {
+        "author": "一小片海",
+        "avatar": 6,
+        "body": "可以，给你留个靠窗的位置。",
+        "minutesAgo": 127
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "kind": "系统",
+    "author": "公会系统",
+    "avatar": 6,
+    "body": "红岸基地收到一条来自四光年外的录用通知。候选人已婉拒，理由是这颗星球的试用期太长。",
+    "minutesAgo": 247,
+    "likes": 32,
+    "replies": []
+  },
+  {
+    "number": 11,
+    "kind": "求助",
+    "author": "点心见底",
+    "avatar": 2,
+    "body": "面试官是一只猫。我进门它就把笔推了下去，我捡了三次，第四次要继续吗？",
+    "minutesAgo": 360,
+    "likes": 11,
+    "replies": [
+      {
+        "author": "门口那只猫",
+        "avatar": 5,
+        "body": "恭喜，试岗已经开始了。",
+        "minutesAgo": 345
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "kind": "闲聊",
+    "author": "周五永久居民",
+    "avatar": 3,
+    "body": "今天把简历文件从「最终版真的最终版 17」改成了「先吃饭」。顺便把饭也吃了。",
+    "minutesAgo": 519,
+    "likes": 38,
+    "replies": [
+      {
+        "author": "半个橘子",
+        "avatar": 6,
+        "body": "晚上好，我叫早点睡。",
+        "minutesAgo": 480
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "kind": "吐槽",
+    "author": "蓝色倒计时",
+    "avatar": 7,
+    "body": "开会时老板问大家有没有异议。我们几个时间旅行者对了一下口供，发现无论怎么回答，最后都要再开一次会。",
+    "minutesAgo": 827,
+    "likes": 44,
+    "replies": []
+  },
+  {
+    "number": 14,
+    "kind": "求助",
+    "author": "山间散仙",
+    "avatar": 1,
+    "body": "在蟠桃园做花期记录，工资写着三千年一结。能不能按花瓣预支一点？",
+    "minutesAgo": 1142,
+    "likes": 16,
+    "replies": [
+      {
+        "author": "半瓶南瓜汁",
+        "avatar": 3,
+        "body": "上次去的时候看见门口有个摊，拿花瓣能换桂花糕。",
+        "minutesAgo": 1127
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "kind": "脑洞",
+    "author": "南方的邮差",
+    "avatar": 0,
+    "body": "想把所有没收到回复的求职信做成纸船，顺河放出去。缺个下游打捞员，好把它们晒干，翻面，再画点别的。",
+    "minutesAgo": 1477,
+    "likes": 22,
+    "replies": [
+      {
+        "author": "一小片海",
+        "avatar": 6,
+        "body": "我这儿正好有一卷晾衣绳。",
+        "minutesAgo": 1320
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "kind": "闲聊",
+    "author": "猫头鹰已读",
+    "avatar": 2,
+    "body": "大家的伪简历第一行写什么？我的写了「夜间视力良好，能在一百米外分辨同事和衣架」。",
+    "minutesAgo": 1828,
+    "likes": 17,
+    "replies": [
+      {
+        "author": "走错片场",
+        "avatar": 4,
+        "body": "方向感欠佳，适合探索地图。",
+        "minutesAgo": 1600
+      }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+.local/
+target/
+.idea/
+*.iml
+.env
+.env.*
+*.log
+*.key
+*.pem
+smtp.json
+.DS_Store
+node_modules/

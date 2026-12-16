@@ -1,0 +1,98 @@
+/* Inbox and private conversations */
+.messenger { height:clamp(570px,calc(100dvh - 152px),900px); margin-top:28px; display:grid; grid-template-columns:31% minmax(0,1fr); overflow:hidden }
+.mail-list,.conversation { min-height:0; display:flex; flex-direction:column; min-width:0 }
+.mail-list { border-right:var(--border) }
+.mail-head,.mail-tab,.contact-search,.chat-row,.chat-heading,.linked-job,.chat-toolbar,.bubble-line,.bubble h4,.call-buttons { display:flex; align-items:center }
+.mail-head { justify-content:space-between; padding:22px 23px 15px }
+.mail-head h1 { font-size:23px }
+.mail-head button { color:var(--muted); padding:4px }
+.contact-search { margin:0 20px; gap:9px; border-radius:10px; background:var(--surface); padding:10px 13px; color:#7b889e }
+.contact-search input { border:0; outline:0; background:transparent; width:100%; color:var(--text); min-width:0; font-size:14px }
+.contact-search:focus-within { box-shadow:0 0 0 2px #a8c1ff }
+.mail-tab { gap:5px; padding:14px 18px; border-bottom:var(--border) }
+.mail-tab button { padding:6px 13px; color:#54637a; font-size:14px; border-radius:8px }
+.mail-tab button[aria-pressed=true] { color:var(--blue); background:#edf3ff; font-weight:600 }
+.contacts { overflow:auto; min-height:0; padding:7px 10px }
+.chat-row { padding:16px 12px; gap:12px; align-items:flex-start; border-radius:12px; transition:background .15s }
+.chat-row:hover { background:#f5f8fd }
+.chat-row.selected { background:#eaf2ff }
+.chat-row .avatar,.chat-heading .avatar { width:44px; height:44px; margin-top:2px }
+.chat-row>div { min-width:0; flex:1; line-height:1.45 }
+.chat-row strong,.chat-row span,.row-job,.linked-job strong,.linked-job span:not(.tile),.chat-heading h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.chat-row span { font-size:13px; color:#78869b }
+.row-job { margin:3px 0; font-size:13px; color:#4f5e78 }
+.chat-heading { padding:18px 26px; gap:12px; min-height:84px; border-bottom:var(--border) }
+.chat-heading h2 { font-size:18px }
+.chat-heading>div { min-width:0 }
+.chat-heading p { font-size:13px; color:#748299; margin-top:3px }
+.chat-heading .soft { margin-left:auto }
+.chat-back { display:none }
+.conversation>.empty { margin:auto }
+.linked-job { background:#fff; justify-content:flex-start; border-bottom:var(--border); gap:10px; padding:12px 26px; font-size:15px; text-align:left }
+.linked-job .tile { width:32px; height:32px; border-radius:8px }
+.linked-job .line { margin-left:auto; color:var(--subtle) }
+.linked-job:disabled { cursor:default }
+.linked-job span:not(.tile) { color:var(--muted); font-size:13px; max-width:36% }
+.messages-stream { flex:1; min-height:0; overflow:auto; background:#f6f8fc; padding:10px 25px 22px; overscroll-behavior:contain }
+.messages-stream .empty { font-size:14px; padding:45px 0 }
+.msg-time { margin:12px 0; text-align:center; color:var(--subtle); font:13px Arial,sans-serif }
+.bubble-line { align-items:flex-start; gap:11px; margin-top:19px }
+.bubble-line.sent { flex-direction:row-reverse }
+.bubble-line .avatar { width:36px; height:36px }
+.bubble { background:white; border-radius:4px 15px 15px 15px; color:#293854; border:var(--border); box-shadow:0 2px 3px #1a50ca05; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; max-width:min(74%,510px); padding:11px 15px }
+.sent .bubble { border-radius:15px 4px 15px 15px; background:#3168ef; border:none; color:white }
+.bubble.attachment { background:white; color:#41506b; border:1px solid #cbdcfd; font-size:14px }
+.bubble h4 { gap:8px; color:#285acd; font-size:16px; margin:2px 0 13px; padding-bottom:9px; border-bottom:var(--border) }
+#send-chat { border-top:var(--border); padding:14px 24px 18px; gap:11px }
+.chat-toolbar { gap:22px; font-size:14px; color:#506380 }
+.chat-toolbar .line { width:18px; height:18px }
+#send-chat textarea { font-size:15px; line-height:1.65; border:0; border-radius:0; padding:0; resize:none; background:none; outline:0; box-shadow:none }
+#send-chat .primary { height:36px; padding:0 18px; font-size:14px }
+#send-chat small { font-size:12px; color:var(--subtle) }
+dialog#voice { width:min(372px,90vw); text-align:center; color:white; background:linear-gradient(160deg,#3059bf,#182b57 70%); padding:35px 28px; overflow-wrap:anywhere }
+#voice .avatar { width:88px; height:88px; margin:32px auto 15px; border:3px solid #fff; box-shadow:0 0 0 9px #ffffff18 }
+#voice p { font-size:14px; color:#d2e1ff }
+#voice .call-state { margin:8px 0 20px; font-size:16px }
+.call-buttons { gap:36px; justify-content:center; margin:30px auto 0 }
+.call-buttons button { flex-direction:column; font-size:14px; gap:10px }
+.call-buttons button:hover { color:white }
+.call-buttons svg { width:54px; height:54px; padding:14px; border-radius:50%; color:white; background:#ffffff30 }
+.call-buttons button:hover svg { filter:brightness(1.15) }
+#end-call svg { background:#ed4c64; transform:rotate(135deg) }
+#answer-call svg { background:#1caf82 }
+#mic-toggle[aria-pressed=true] svg { background:white; color:#294173 }
+@media(max-width:1000px) {
+  .messenger { grid-template-columns:287px minmax(0,1fr) }
+  .chat-row { gap:9px; padding:14px 10px }
+  .chat-row .avatar { width:37px; height:37px }
+  .mail-tab { padding:12px 15px }
+  .messages-stream { padding-inline:16px }
+}
+@media(max-width:760px) {
+  body:has(.messenger) footer { display:none }
+  .messenger { margin:12px 0; height:calc(100dvh - 133px); min-height:410px; display:flex }
+  .messenger .mail-list,.messenger .conversation { width:100%; border:none }
+  .messenger.chat-active .mail-list,.messenger:not(.chat-active) .conversation { display:none }
+  .chat-back { display:flex; font-size:17px; padding:5px 0 }
+  .mail-head { padding:14px 18px }
+  .mail-head h1 { font-size:20px }
+  .contact-search { margin-inline:16px }
+  .chat-heading { padding:12px; gap:8px; min-height:65px }
+  .chat-heading h2 { font-size:16px }
+  .chat-heading p { font-size:12px }
+  .chat-heading .avatar { width:35px; height:35px }
+  .chat-heading .soft { font-size:12px; padding:7px; gap:3px }
+  .linked-job { padding:10px 13px; font-size:14px; gap:7px }
+  .linked-job .tile { width:29px; height:29px }
+  .messages-stream { padding:5px 12px 20px }
+  .bubble-line { gap:8px }
+  .bubble-line .avatar { width:30px; height:30px }
+  .bubble { font-size:14px; max-width:80%; padding:9px 12px }
+  #send-chat { padding:12px 14px; gap:10px }
+  #send-chat small { display:none }
+  #send-chat .actions { position:absolute; bottom:12px; right:12px }
+  #send-chat { position:relative }
+  #send-chat textarea { width:calc(100% - 81px) }
+  #send-chat .primary { padding:0 12px }
+  .chat-toolbar { font-size:13px }
+}
