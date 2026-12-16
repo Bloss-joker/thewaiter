@@ -1,0 +1,11 @@
+.git
+.local
+target
+.idea
+.env
+.env.*
+*.log
+*.key
+*.pem
+smtp.json
+node_modules

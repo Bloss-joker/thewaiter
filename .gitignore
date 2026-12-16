@@ -4,6 +4,7 @@ target/
 *.iml
 .env
 .env.*
+!.env.example
 *.log
 *.key
 *.pem

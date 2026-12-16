@@ -90,6 +90,17 @@
 
 前端资源由 Spring Boot 同源提供。帖子、互动、简历、会话和账号数据存储在 MySQL。登录会话使用 HttpOnly Cookie，服务端保存令牌摘要。
 
+## 🐳 Docker 部署
+
+安装 Docker Engine 和 Docker Compose v2 后，在项目根目录复制环境变量模板，填写 `DB_PASSWORD` 和 `MYSQL_ROOT_PASSWORD`。
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+启动后可访问 [http://localhost:8186/](http://localhost:8186/)。Linux 公网访问、HTTPS 反向代理、邮箱验证码和 MySQL 持久化说明见 [Docker 部署指南](docs/DEPLOYMENT.md)。
+
 ## 🚀 本地运行
 
 需要 **JDK 21、MySQL 8.4 和 Maven 3.9**。
