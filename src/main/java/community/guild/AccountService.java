@@ -16,10 +16,12 @@ class AccountService {
     static final String SESSION = "guild_session";
     static final int SESSION_SECONDS = 30 * 24 * 60 * 60;
     private final JdbcTemplate db;
+    private final JobFeedCache feed;
     private final SecureRandom random = new SecureRandom();
 
-    AccountService(JdbcTemplate db) {
+    AccountService(JdbcTemplate db, JobFeedCache feed) {
         this.db = db;
+        this.feed = feed;
     }
 
     Long lookup(String token) {
@@ -48,6 +50,7 @@ class AccountService {
                 guest, email, System.currentTimeMillis());
         db.update("UPDATE guild_members SET token_hash=?, nickname=COALESCE(?,nickname) WHERE id=?",
                 digest(randomToken()), nickname, guest);
+        if (nickname != null) feed.invalidateAfterCommit();
         return newSession(guest);
     }
 

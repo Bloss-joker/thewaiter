@@ -99,7 +99,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-启动后可访问 [http://localhost:8186/](http://localhost:8186/)。Linux 公网访问、HTTPS 反向代理、邮箱验证码和 MySQL 持久化说明见 [Docker 部署指南](docs/DEPLOYMENT.md)。
+启动后可访问 [http://localhost:8186/](http://localhost:8186/)。Linux 公网访问、HTTPS 反向代理、邮箱验证码、MySQL 持久化和可选 Redis 的配置见 [Docker 部署指南](docs/DEPLOYMENT.md)。
 
 ## 🚀 本地运行
 

@@ -7,6 +7,7 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.util.WebUtils;
@@ -17,6 +18,7 @@ import java.security.SecureRandom;
 import java.util.HexFormat;
 
 import static org.springframework.http.HttpStatus.FORBIDDEN;
+import static org.springframework.http.HttpStatus.TOO_MANY_REQUESTS;
 
 /** A signed-in account takes precedence over the browser's separate visitor identity. */
 @Component
@@ -25,10 +27,12 @@ class VisitorAccess implements WebMvcConfigurer, HandlerInterceptor {
     private final SecureRandom random = new SecureRandom();
     private final BoardStore store;
     private final AccountService accounts;
+    private final RedisRateLimiter limiter;
 
-    VisitorAccess(BoardStore store, AccountService accounts) {
+    VisitorAccess(BoardStore store, AccountService accounts, RedisRateLimiter limiter) {
         this.store = store;
         this.accounts = accounts;
+        this.limiter = limiter;
     }
 
     @Override
@@ -47,6 +51,7 @@ class VisitorAccess implements WebMvcConfigurer, HandlerInterceptor {
         if (session != null) {
             Long member = accounts.lookup(session.getValue());
             if (member != null) {
+                throttle(request, response);
                 request.setAttribute("viewer", member);
                 request.setAttribute("signedIn", true);
                 return true;
@@ -61,6 +66,7 @@ class VisitorAccess implements WebMvcConfigurer, HandlerInterceptor {
         if (access == null) {
             throw new ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED, "请先登录");
         }
+        throttle(request, response);
         request.setAttribute("signedIn", false);
         if (!access.visitorIdentity()) {
             // Public feeds have no personal reactions or ownership flags, including for legacy visitors.
@@ -83,6 +89,18 @@ class VisitorAccess implements WebMvcConfigurer, HandlerInterceptor {
         request.setAttribute("viewer", id);
         response.addCookie(cookie(COOKIE, HexFormat.of().formatHex(token), 365 * 24 * 3600, request.isSecure()));
         return true;
+    }
+
+    private void throttle(HttpServletRequest request, HttpServletResponse response) {
+        if (!"POST".equals(request.getMethod())
+                || !(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE) instanceof String route)) {
+            return;
+        }
+        long seconds = limiter.retryAfter(route, request.getRemoteAddr());
+        if (seconds > 0) {
+            response.setHeader("Retry-After", Long.toString(seconds));
+            throw new ResponseStatusException(TOO_MANY_REQUESTS, "请求过于频繁，请在 " + seconds + " 秒后重试");
+        }
     }
 
     static Cookie cookie(String name, String value, int lifetime, boolean secure) {

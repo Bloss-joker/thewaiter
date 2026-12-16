@@ -38,9 +38,11 @@ class BoardStore {
             """;
 
     private final JdbcTemplate db;
+    private final JobFeedCache feed;
 
-    BoardStore(JdbcTemplate db) {
+    BoardStore(JdbcTemplate db, JobFeedCache feed) {
         this.db = db;
+        this.feed = feed;
     }
 
     Long lookup(byte[] digest) {
@@ -66,10 +68,15 @@ class BoardStore {
     Profile setProfile(long viewer, Profile profile) {
         db.update("UPDATE guild_members SET nickname = ?, avatar = ? WHERE id = ?",
                 profile.nickname(), profile.avatar(), viewer);
+        feed.invalidateAfterCommit();
         return profile;
     }
 
     List<Job> list(long viewer) {
+        return viewer == 0 ? feed.get(() -> loadList(0)) : loadList(viewer);
+    }
+
+    private List<Job> loadList(long viewer) {
         return db.query(JOBS + " ORDER BY j.created_ms DESC, j.id DESC",
                 jobMapper(viewer, null), viewer, viewer);
     }
@@ -84,7 +91,9 @@ class BoardStore {
 
     @Transactional
     Job create(long viewer, Draft draft) {
-        return detail(viewer, insertJob(viewer, draft, System.currentTimeMillis(), 0));
+        long id = insertJob(viewer, draft, System.currentTimeMillis(), 0);
+        feed.invalidateAfterCommit();
+        return detail(viewer, id);
     }
 
     long insertJob(long member, Draft draft, long created, int demoLikes) {
@@ -126,6 +135,7 @@ class BoardStore {
                 """, draft.title(), draft.world(), draft.category(), draft.location(), draft.amount(),
                 draft.currency(), draft.period(), draft.description(), draft.icon(), id);
         savePosition(id, draft);
+        feed.invalidateAfterCommit();
         return detail(viewer, id);
     }
 
@@ -133,6 +143,7 @@ class BoardStore {
     void deleteJob(long viewer, long id) {
         requireOwner(viewer, lockJob(id));
         db.update("DELETE FROM guild_jobs WHERE id = ?", id);
+        feed.invalidateAfterCommit();
     }
 
     @Transactional
@@ -147,6 +158,7 @@ class BoardStore {
             db.update("DELETE FROM guild_reactions WHERE job_id = ? AND member_id = ? AND kind = ?",
                     id, viewer, kind);
         }
+        if ("like".equals(kind)) feed.invalidateAfterCommit();
         return detail(viewer, id);
     }
 
@@ -154,6 +166,7 @@ class BoardStore {
     Comment comment(long viewer, long id, String body) {
         lockJob(id);
         long created = insertComment(viewer, id, body, System.currentTimeMillis());
+        feed.invalidateAfterCommit();
         return db.queryForObject(COMMENTS + " WHERE c.id = ?", commentMapper(viewer), created);
     }
 
@@ -170,6 +183,7 @@ class BoardStore {
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "这条回复已不存在"));
         requireOwner(viewer, owner);
         db.update("DELETE FROM guild_comments WHERE id = ?", id);
+        feed.invalidateAfterCommit();
     }
 
     // Use the same transaction/connection as the preceding insert, including during seeding.
