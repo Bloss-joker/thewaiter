@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {"spring.datasource.url=${GUILD_TEST_URL}", "guild.seed=false"})
 @AutoConfigureMockMvc
 @Transactional
-class ChannelApiTest {
+class ChannelApiTest extends ApiTestSupport {
     private static final String BASE = "/api/channel";
 
     @Autowired MockMvc mvc;
@@ -31,8 +31,7 @@ class ChannelApiTest {
     @Autowired JdbcTemplate db;
 
     private Cookie visit() throws Exception {
-        return mvc.perform(get("/api/me")).andExpect(status().isOk())
-                .andReturn().getResponse().getCookie("guild_visitor");
+        return member(mvc);
     }
 
     private long publish(Cookie viewer) throws Exception {

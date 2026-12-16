@@ -36,21 +36,21 @@ function session(socket){
     }
   })
 }
-function code(index){
+function code(index,address=email,purpose=index?'登录':'注册'){
   assert.equal(mails.length,index+1)
   const [headers,...parts]=mails[index].split('\r\n\r\n')
-  assert.ok(headers.includes(email),'SMTP recipient')
+  assert.ok(headers.includes(address),'SMTP recipient')
   let message=parts.join('\r\n\r\n')
   if(/transfer-encoding: base64/i.test(headers))message=Buffer.from(message,'base64').toString('utf8')
   if(/transfer-encoding: quoted-printable/i.test(headers)){
     message=Buffer.from(message.replace(/=\r\n/g,'').replace(/=([A-F0-9]{2})/gi,(_,s)=>String.fromCharCode(parseInt(s,16))),'latin1').toString('utf8')
   }
-  assert.ok(message.includes(index?'登录':'注册'),'email purpose')
+  assert.ok(message.includes(purpose),'email purpose')
   const result=message.match(/(?:^|\n)([0-9]{6})\r?\n/)
   assert.ok(result,'code missing from MIME body')
   return result[1]
 }
-async function run(){
+async function run(scenario){
   const url='http://127.0.0.1:8187/'
   assert.match(process.env.DB_URL||'',/^jdbc:mysql:\/\/127\.0\.0\.1:\d+\/[a-zA-Z_0-9]+_test\?/,'Disposable test database required')
   const smtp=net.createServer(session).listen(0,'127.0.0.1')
@@ -63,13 +63,28 @@ async function run(){
   let browser
   try {
     const until=Date.now()+30000
+    let seeded=false
     while(Date.now()<until&&service.exitCode===null) {
-      if(await fetch(url).then(r=>r.ok).catch(()=>false))break
+      seeded=await fetch(url+'api/jobs').then(r=>r.json()).then(rows=>Array.isArray(rows)&&rows.length>0).catch(()=>false)
+      if(seeded)break
       await wait(300)
     }
     assert.equal(service.exitCode,null,'unable to start isolated app')
+    assert.ok(seeded,'test instance requires seeded jobs')
     const status=await fetch(url+'api/auth/status').then(r=>r.json())
     assert.equal(status.configured,true)
+    if(scenario) {
+      const register=async page=>{
+        const address='member-'+randomUUID()+'@example.test'
+        const headers={Origin:new URL(url).origin}
+        const index=mails.length
+        const request=await page.request.post(url+'api/auth/code',{headers,data:{email:address,purpose:'register'}})
+        assert.equal(request.status(),200)
+        const verified=await page.request.post(url+'api/auth/register',{headers,data:{email:address,code:code(index,address,'注册')}})
+        assert.equal(verified.status(),200)
+      }
+      return await scenario(url,register)
+    }
     browser=await chromium.launch({headless:true,channel:'chrome'})
     const guest=await browser.newPage({viewport:{width:1366,height:880}})
     const other=await browser.newPage({viewport:{width:390,height:844}})
@@ -89,24 +104,54 @@ async function run(){
       await Promise.all([page.waitForEvent('load'),page.click('#verify-code')])
       await page.waitForSelector('.profile-toggle.signed-in')
     }
-    await guest.locator('.card [data-action=save]').first().click()
-    await guest.waitForSelector('.card [data-action=save][aria-pressed=true]')
-    await guest.click('#auth-open')
+    await guest.click('nav a[href="#forum"]')
+    await guest.waitForSelector('.post')
+    assert.equal(await guest.locator('#auth[open]').count(),0)
+    await guest.click('#broadcast [data-login]')
+    await guest.waitForSelector('#auth[open]')
+    await guest.click('#auth-close')
+    const firstPost=guest.locator('.post').first()
+    await firstPost.locator('[data-respond]').click()
+    await firstPost.locator('[data-login]').click()
+    await guest.waitForSelector('#auth[open]')
+    await guest.click('#auth-close')
+    await firstPost.locator('[data-like]').click()
+    await guest.waitForSelector('#auth[open]')
+    await guest.click('#auth-close')
+    await guest.click('nav a[href="#home"]')
+    await guest.click('header [data-action=publish]')
+    await guest.waitForSelector('#auth[open]')
+    assert.equal(await guest.locator('#editor').count(),0)
+    await guest.click('#auth-close')
+    await guest.locator('.card h2 a').first().click()
+    await guest.click('.contact-strip [data-action=chat]')
+    await guest.waitForSelector('#auth[open]')
+    await guest.click('#auth-close')
+    await guest.waitForSelector('.contact-strip')
+    await guest.click('.contact-strip [data-action=save]')
+    await guest.waitForSelector('#auth[open]')
+    assert.equal(await guest.getAttribute('.contact-strip [data-action=save]','aria-pressed'),'false')
     await guest.waitForTimeout(300)
     if(process.env.GUILD_PREVIEW)await guest.screenshot({path:'.local/login.png'})
     await guest.click('[data-purpose=register]')
     await guest.fill('#nick-field input','云端冒险家')
     if(process.env.GUILD_PREVIEW)await guest.screenshot({path:'.local/register.png'})
     await submit(guest,0)
-    await guest.waitForSelector('.card [data-action=save][aria-pressed=true]')
+    await guest.click('.contact-strip [data-action=save]')
+    await guest.waitForSelector('.contact-strip [data-action=save][aria-pressed=true]')
+    await guest.click('#modal .close')
     assert.equal(await guest.textContent('#my-name'),'云端冒险家')
     await guest.click('.profile-toggle')
     assert.ok((await guest.textContent('#account-email')).includes('***'))
-    console.log('PASS guest upgrade, SMTP registration and session rotation')
-    await other.click('#auth-open')
+    console.log('PASS guest gates, cancel, return to job, registration and authenticated save')
+    await other.goto(url+'#messages')
+    await other.waitForSelector('#auth[open]')
+    assert.equal(await other.locator('.chat-row').count(),0)
     await other.waitForTimeout(300)
     if(process.env.GUILD_PREVIEW)await other.screenshot({path:'.local/login-mobile.png'})
     await submit(other,1)
+    await other.waitForSelector('.chat-row')
+    await other.click('nav a[href="#home"]')
     await other.waitForSelector('.card [data-action=save][aria-pressed=true]')
     assert.equal(await other.textContent('#my-name'),'云端冒险家')
     await other.click('.profile-toggle')
@@ -125,4 +170,5 @@ async function run(){
     smtp.close()
   }
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={run}
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1})

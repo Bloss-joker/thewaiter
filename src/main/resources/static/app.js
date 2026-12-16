@@ -42,6 +42,10 @@ async function api(path,method='GET',body) {
   if (!res.ok || !data) {
     const error=new Error(data?.message || '操作失败，请稍后再试')
     error.status=res.status
+    if (res.status===401 && auth.signedIn()) {
+      history.replaceState(null,'','#login')
+      location.reload()
+    }
     throw error
   }
   return data
@@ -170,12 +174,25 @@ function resetFilters() {
   state.count=12
   state.sort=0
 }
-const context={api,esc,ask,toast,time,show,heading,byline,state,tile,openJob,modal}
+function requireLogin(destination) {
+  if (auth.signedIn()) return true
+  auth.open('login',destination)
+  return false
+}
+const context={api,esc,ask,toast,time,show,heading,byline,state,tile,openJob,modal,requireLogin,signedIn:()=>auth.signedIn()}
 const messages=createMessages(context)
 const auth=createAuth(context)
 const pages={forum:mountForum,resume:mountResume,messages:messages.mount}
+const privateRoute=/^#(?:messages|resume|saved|mine|publish)(?:\/|$)/
 let controller
 function navigate() {
+  if (state.ready && privateRoute.test(location.hash) && !auth.signedIn()) {
+    const destination=location.hash
+    history.replaceState(null,'','#home')
+    navigate()
+    requireLogin(destination)
+    return
+  }
   const [,page,world]=location.hash.match(/^#(worlds|saved|mine|home|forum|resume|messages)(?:\/(.+))?$/)||[]
   controller?.abort()
   controller=new AbortController()
@@ -199,6 +216,10 @@ function navigate() {
     })
   }
   window.scrollTo(0,0)
+  if(state.ready && location.hash==='#publish') {
+    history.replaceState(null,'','#home')
+    editor()
+  }
   if(state.ready && ['#login','#register'].includes(location.hash)) auth.open(location.hash.slice(1))
   const linked=location.hash.match(/^#job\/(\d+)$/)
   if (linked && state.ready) openJob(Number(linked[1])).catch(e=>toast(e.message))
@@ -280,12 +301,12 @@ function showJob(j,discuss=false) {
       <h3>讨论 <span>${j.commentCount}</span></h3>
       <div id="comments">${j.comments.map(commentHtml).join('')||'<p class="muted">还没有人发言，来抢个前排吧。</p>'}</div>
     </div>
-    <form id="reply">${avatar(state.me.avatar)}
+    ${auth.signedIn()?`<form id="reply">${avatar(state.me.avatar)}
       <textarea name="body" aria-label="回复内容" maxlength="1000" placeholder="说说你的想法…" required rows="1"></textarea>
       <button class="primary">回复</button>
-    </form>`,'detail')
+    </form>`:'<button class="secondary" data-action="login">登录后回复</button>'}`,'detail')
   if (discuss) {
-    $('#reply textarea').focus({preventScroll:true})
+    $('#reply textarea')?.focus({preventScroll:true})
     $('.thread').scrollIntoView({block:'start'})
   }
 }
@@ -319,6 +340,7 @@ async function inspire() {
   form.elements.title.select()
 }
 function editor(j) {
+  if (!requireLogin('#publish')) return
   const existing=state.world && state.jobs.find(x=>x.world===state.world)
   const draft=j||{icon:existing?.icon??0,period:'月',category:existing?.category||(state.category?categories[state.category]:'原创'),world:state.world}
   show(`${j?heading('编辑岗位'):`<div class="dialog-heading"><h2 id="modal-title">发布虚拟岗位</h2>
@@ -363,7 +385,7 @@ function profile() {
         <label><input type="radio" name="avatar" value="${i}" aria-label="头像 ${i+1}" ${state.me.avatar===i?'checked':''}>
         ${avatar(i)}</label>`).join('')}</div></fieldset>
       ${field('nickname','公会昵称',20,'取个新名字',state.me.nickname)}
-      <p class="muted">${auth.signedIn()?'已登录。昵称与头像会同步到你的公会账号。':'当前是访客身份。注册邮箱账号后，换浏览器也能找回自己的内容。'}</p>
+      <p class="muted">昵称与头像会同步到你的公会账号。</p>
       <div class="actions"><button class="primary">保存资料</button></div>
     </form>`,'profile')
 }
@@ -375,7 +397,7 @@ function about() {
     <h3>所有岗位均为虚构</h3>
     <p>这里不进行真实招聘或交易。伪简历只写虚构内容，请勿索取真实简历、联系方式、证件或转账。保护彼此的隐私，别把怒气撒向同伴。</p>
     <h3>保管好你的公会身份</h3>
-    <p>免注册就能参与。想要换设备继续使用，请先用邮箱注册，绑定当前访客的内容。不要把验证码告诉任何人。</p>`,'about')
+    <p>游客可以逛岗位广场、世界图鉴和论坛。使用邮箱登录后，就能发布岗位、收藏、私聊和参与讨论。</p>`,'about')
 }
 async function submit(form) {
   const data=Object.fromEntries(new FormData(form))
@@ -428,6 +450,9 @@ async function act(btn) {
   if (action==='about') return about()
   if (action==='retry') return boot()
   if (!state.ready) return toast('正在连接公会，请稍后再试')
+  if (['chat','inquiries','save','like','edit','remove','remove-reply','profile','login'].includes(action)) {
+    if (!requireLogin(j ? '#job/'+j.id : location.hash)) return
+  }
   switch(action) {
     case 'layout':
       state.layout=value
@@ -527,6 +552,10 @@ document.addEventListener('click',async event=>{
     if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) return closeModal()
   }
   const nav=event.target.closest('a[href^="#"]')
+  if (nav && state.ready && privateRoute.test(nav.hash) && !auth.signedIn()) {
+    event.preventDefault()
+    return auth.open('login',nav.hash)
+  }
   if (nav && !btn && nav.hash===location.hash) {
     event.preventDefault()
     navigate()
@@ -595,7 +624,7 @@ async function boot() {
     state.jobs=await api('jobs')
     state.ready=true
     navigate()
-    messages.start()
+    if (auth.signedIn()) messages.start()
   } catch(e) {
     $('#results').innerHTML=`<div class="empty"><p>${esc(e.message)}</p><button data-action="retry" class="secondary">重试</button></div>`
   }

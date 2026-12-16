@@ -34,7 +34,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnabledIfEnvironmentVariable(named = "GUILD_TEST_URL", matches = "jdbc:mysql://[^/]+/[A-Za-z0-9_]+_test([?].*)?")
 @SpringBootTest(properties = {"spring.datasource.url=${GUILD_TEST_URL}", "guild.seed=false"})
 @AutoConfigureMockMvc
-class AuthApiTest {
+class AuthApiTest extends ApiTestSupport {
+    @Autowired BoardStore board;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired JdbcTemplate db;
@@ -115,14 +116,12 @@ class AuthApiTest {
         perform(get("/api/auth/status").cookie(visitor))
                 .andExpect(jsonPath("$.authenticated").value(false))
                 .andExpect(jsonPath("$.configured").value(true));
-        byte[] job = perform(post("/api/jobs").cookie(visitor).contentType(APPLICATION_JSON)
-                .content("""
-                        {"title":"云朵试睡员","world":"白日梦","category":"原创","location":"天空",
-                         "amount":"三个","currency":"好梦","period":"周","description":"挑出最软的云。","icon":3}
-                        """)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsByteArray();
-        String path = "/api/jobs/" + mapper.readTree(job).required("id").asLong();
-        perform(put(path + "/save").cookie(visitor).contentType(APPLICATION_JSON)
-                .content("{\"active\":true}")).andExpect(status().isOk());
+        // Simulate a job and bookmark saved before guest writes were restricted.
+        long legacyMember = (long) perform(get("/api/me").cookie(visitor)).andReturn().getRequest().getAttribute("viewer");
+        long id = board.create(legacyMember, new Board.Draft("云朵试睡员", "白日梦", "原创", "天空",
+                "三个", "好梦", "周", "挑出最软的云。", 3)).id();
+        board.react(legacyMember, id, "save", true);
+        String path = "/api/jobs/" + id;
         Cookie registered = session(visitor, "register");
         perform(get(path).cookie(registered)).andExpect(jsonPath("$.mine").value(true))
                 .andExpect(jsonPath("$.saved").value(true));
@@ -133,11 +132,9 @@ class AuthApiTest {
     @Test
     void anotherBrowserRestoresAccountWithoutMergingItsGuestAndLogoutRevokesSession() throws Exception {
         Cookie owner = visit(), other = visit();
-        perform(put("/api/resume").cookie(owner).contentType(APPLICATION_JSON)
-                .content("{\"intro\":\"云端旅人\"}")).andExpect(status().isOk());
-        perform(put("/api/resume").cookie(other).contentType(APPLICATION_JSON)
-                .content("{\"intro\":\"海底旅人\"}")).andExpect(status().isOk());
         Cookie first = session(owner, "register");
+        perform(put("/api/resume").cookie(first).contentType(APPLICATION_JSON)
+                .content("{\"intro\":\"云端旅人\"}")).andExpect(status().isOk());
         Cookie second = session(other, "login");
         assertThat(second.getValue()).isNotEqualTo(first.getValue());
         perform(get("/api/resume").cookie(other, second)).andExpect(jsonPath("$.intro").value("云端旅人"));
@@ -145,7 +142,23 @@ class AuthApiTest {
                 .andExpect(status().isNoContent()).andExpect(cookie().maxAge("guild_session", 0));
         perform(get("/api/auth/status").cookie(second, other))
                 .andExpect(jsonPath("$.authenticated").value(false));
-        perform(get("/api/resume").cookie(second, other)).andExpect(jsonPath("$.intro").value("海底旅人"));
+        perform(get("/api/resume").cookie(second, other)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void guestsMayBrowseButPersonalOperationsRequireASession() throws Exception {
+        Cookie visitor = visit();
+        perform(get("/api/jobs").cookie(visitor)).andExpect(status().isOk());
+        perform(get("/api/channel").cookie(visitor)).andExpect(status().isOk());
+        for (String path : new String[]{"/api/inbox", "/api/chats", "/api/resume", "/api/chats/1/messages"}) {
+            perform(get(path).cookie(visitor)).andExpect(status().isUnauthorized());
+        }
+        for (String path : new String[]{"/api/jobs", "/api/chats", "/api/channel", "/api/jobs/1/comments"}) {
+            perform(post(path).cookie(visitor).contentType(APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        }
+        for (String path : new String[]{"/api/jobs/1/save", "/api/jobs/1/like", "/api/me", "/api/resume"}) {
+            perform(put(path).cookie(visitor).contentType(APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        }
     }
 
     @Test

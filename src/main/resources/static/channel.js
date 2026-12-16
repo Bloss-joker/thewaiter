@@ -3,7 +3,7 @@ import {icon,avatar} from './icons.js'
 let draft='',draftKind='闲聊'
 const replies=new Map()
 const topics=['全部','闲聊','吐槽','脑洞','求助','公告','系统']
-export async function mountForum({api,esc,ask,toast,time,state,byline},root,signal) {
+export async function mountForum({api,esc,ask,toast,time,state,byline,requireLogin,signedIn},root,signal) {
   let posts=await api('channel')
   if(signal.aborted) return
   let topic='全部', pending, version=0
@@ -14,7 +14,7 @@ export async function mountForum({api,esc,ask,toast,time,state,byline},root,sign
   root.innerHTML=`<div class="page-title"><h1>世界频道</h1><span>公会论坛</span>
     <button type="button" class="soft" id="refresh-feed">${icon('refresh')}刷新</button></div>
     <div class="forum-grid">
-      <form id="broadcast" class="surface">
+      ${signedIn()?`<form id="broadcast" class="surface">
         <div>${avatar(state.me.avatar)}
           <textarea name="body" rows="2" maxlength="1500" required aria-label="频道发言" placeholder="跨世界喊话，今天想吐槽点什么？">${esc(draft)}</textarea>
         </div>
@@ -23,7 +23,7 @@ export async function mountForum({api,esc,ask,toast,time,state,byline},root,sign
           <small></small>
           <button class="primary">${icon('send')}发到频道</button>
         </div>
-      </form>
+      </form>`:'<div id="broadcast" class="surface"><button type="button" data-login class="primary">登录后发言</button></div>'}
       <aside class="news">
         <section class="surface">
           <div class="aside-cover"><span>${icon('speaker')}公会公告</span></div>
@@ -43,9 +43,11 @@ export async function mountForum({api,esc,ask,toast,time,state,byline},root,sign
     draftKind=form.elements.kind.value
     $('#broadcast small').textContent=`${draft.length} / 1500`
   }
-  form.oninput=updateDraft
-  form.onchange=updateDraft
-  updateDraft()
+  if(signedIn()) {
+    form.oninput=updateDraft
+    form.onchange=updateDraft
+    updateDraft()
+  }
   function sidebar(kind,sel) {
     $(sel).innerHTML=posts.filter(p=>p.kind===kind).slice(0,2).map(p=>
       `<button type="button" data-notice="${p.id}">${esc(p.body)}${time(p.createdAt)}</button>`
@@ -73,7 +75,7 @@ export async function mountForum({api,esc,ask,toast,time,state,byline},root,sign
       </div>
       <div class="responses" ${open.has(p.id)?'':'hidden'}>
         ${p.replies.map(replyLine).join('')}
-        <form class="reply-to"><textarea aria-label="频道回复" rows="1" name="body" maxlength="600" required placeholder="接个话…">${esc(replies.get(p.id))}</textarea><button class="primary">回复</button></form>
+        ${signedIn()?`<form class="reply-to"><textarea aria-label="频道回复" rows="1" name="body" maxlength="600" required placeholder="接个话…">${esc(replies.get(p.id))}</textarea><button class="primary">回复</button></form>`:'<button type="button" data-login class="secondary">登录后回复</button>'}
       </div>
     </article>`
   }
@@ -145,6 +147,7 @@ export async function mountForum({api,esc,ask,toast,time,state,byline},root,sign
     const btn=event.target.closest('button[type=button]')
     if(!btn || btn.disabled) return
     const a=btn.dataset
+    if(('login' in a || 'like' in a) && !requireLogin('#forum')) return
     const box=btn.closest('[data-post]')
     const id=Number(box?.dataset.post)
     const post=posts.find(p=>p.id===id)
@@ -165,7 +168,7 @@ export async function mountForum({api,esc,ask,toast,time,state,byline},root,sign
         else open.add(id)
         box.querySelector('.responses').hidden=!open.has(id)
         btn.setAttribute('aria-expanded',String(open.has(id)))
-        if(open.has(id)) box.querySelector('textarea').focus()
+        if(open.has(id)) box.querySelector('textarea')?.focus()
       } else if('like' in a) {
         replace(await api(`channel/${id}/like`,'PUT',{active:!post.liked}))
       } else if('delPost' in a && await ask('删除发言？','这条发言下的所有回复也会被删除。','删除')) {

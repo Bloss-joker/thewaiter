@@ -22,6 +22,7 @@ class BoardApi {
         this.store = store;
     }
 
+    @GuestAccess(visitorIdentity = true)
     @GetMapping("/me")
     Profile profile(@RequestAttribute long viewer) {
         return store.profile(viewer);
@@ -32,11 +33,13 @@ class BoardApi {
         return store.setProfile(viewer, profile.checked());
     }
 
+    @GuestAccess
     @GetMapping("/jobs")
     List<Job> list(@RequestAttribute long viewer) {
         return store.list(viewer);
     }
 
+    @GuestAccess
     @GetMapping("/jobs/{id}")
     Job detail(@RequestAttribute long viewer, @PathVariable long id) {
         return store.detail(viewer, id);

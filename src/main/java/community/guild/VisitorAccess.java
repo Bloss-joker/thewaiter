@@ -3,7 +3,7 @@ package community.guild;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.http.server.ServletServerHttpRequest;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -53,7 +53,20 @@ class VisitorAccess implements WebMvcConfigurer, HandlerInterceptor {
             }
             response.addCookie(cookie(AccountService.SESSION, "", 0, request.isSecure()));
         }
+        GuestAccess access = null;
+        if (handler instanceof HandlerMethod method) {
+            access = method.getMethodAnnotation(GuestAccess.class);
+            if (access == null) access = method.getBeanType().getAnnotation(GuestAccess.class);
+        }
+        if (access == null) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED, "请先登录");
+        }
         request.setAttribute("signedIn", false);
+        if (!access.visitorIdentity()) {
+            // Public feeds have no personal reactions or ownership flags, including for legacy visitors.
+            request.setAttribute("viewer", 0L);
+            return true;
+        }
         Cookie cookie = WebUtils.getCookie(request, COOKIE);
         if (cookie != null && cookie.getValue().matches("[0-9a-f]{64}")) {
             byte[] token = HexFormat.of().parseHex(cookie.getValue());

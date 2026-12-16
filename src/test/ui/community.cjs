@@ -1,7 +1,6 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const base='http://127.0.0.1:8186/'
-async function main(){
+async function main(base,register) {
   // Two clean contexts, with generated audio in place of the computer's microphone.
   const browser=await chromium.launch({headless:true,channel:'chrome',
     args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--mute-audio']})
@@ -11,11 +10,12 @@ async function main(){
   const errors=[]
   let job,post
   const go=async (page,hash)=>{await page.click(`nav [href="#${hash}"]`)}
-  async function cleanup(path){if(path)await a.request.delete(base+'api/'+path)}
+  async function cleanup(path){if(path)await a.request.delete(base+'api/'+path,{headers:{Origin:new URL(base).origin}})}
   try {
     for(const p of [a,b]){
       p.setDefaultTimeout(8500)
       p.on('pageerror',err=>errors.push(err.message))
+      await register(p)
       await p.goto(base)
       await p.waitForSelector('.card')
     }
@@ -110,4 +110,5 @@ async function main(){
     await browser.close()
   }
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports=main
+if(require.main===module)require('./auth.cjs').run(main).catch(e=>{console.error(e);process.exitCode=1})

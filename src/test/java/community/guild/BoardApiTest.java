@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {"spring.datasource.url=${GUILD_TEST_URL}", "guild.seed=false"})
 @AutoConfigureMockMvc
 @Transactional
-class BoardApiTest {
+class BoardApiTest extends ApiTestSupport {
     private static final String JOB = """
             {"title":"看守月亮","world":"光之国","category":"原创","location":"第 🌒 站",
              "amount":"一整袋","currency":"龙鳞","period":"次","description":"  只需值班到日出。  ","icon":5}
@@ -37,11 +37,7 @@ class BoardApiTest {
     @Autowired BoardStore store;
 
     private Cookie visit() throws Exception {
-        return mvc.perform(get("/api/me"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nickname").value("无业游民"))
-                .andExpect(cookie().httpOnly("guild_visitor", true))
-                .andReturn().getResponse().getCookie("guild_visitor");
+        return member(mvc);
     }
 
     private JsonNode created(ResultActions result) throws Exception {

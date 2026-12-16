@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {"spring.datasource.url=${GUILD_TEST_URL}", "guild.seed=false"})
 @AutoConfigureMockMvc
 @Transactional
-class PositionApiTest {
+class PositionApiTest extends ApiTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
     @Autowired JdbcTemplate db;
@@ -39,7 +39,7 @@ class PositionApiTest {
     }
 
     private Cookie visit() throws Exception {
-        return mvc.perform(get("/api/me")).andReturn().getResponse().getCookie("guild_visitor");
+        return member(mvc);
     }
 
     @Test

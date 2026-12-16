@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {"spring.datasource.url=${GUILD_TEST_URL}", "guild.seed=false"})
 @AutoConfigureMockMvc
 @Transactional
-class ChatApiTest {
+class ChatApiTest extends ApiTestSupport {
     private static final String JOB = """
             {"title":"月台管理员","world":"星辰铁路","category":"原创","location":"月亮",
              "amount":"十束","currency":"星光","period":"天","description":"接送流星。","icon":3,"contact":"小鹿站长"}
@@ -38,8 +38,7 @@ class ChatApiTest {
     @Autowired CallSignals calls;
 
     private Cookie visit() throws Exception {
-        return mvc.perform(get("/api/me")).andExpect(status().isOk())
-                .andReturn().getResponse().getCookie("guild_visitor");
+        return member(mvc);
     }
 
     private JsonNode parse(ResultActions response) throws Exception {

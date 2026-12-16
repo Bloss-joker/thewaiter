@@ -14,6 +14,7 @@ import static org.springframework.http.HttpStatus.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @RestController
+@GuestAccess(visitorIdentity = true)
 @RequestMapping("/api/auth")
 class AuthApi {
     private final EmailCodes codes;

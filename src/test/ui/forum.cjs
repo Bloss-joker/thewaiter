@@ -1,8 +1,7 @@
 // Run with Node and Playwright against a local, seeded development server.
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const base = 'http://127.0.0.1:8186/'
-async function main() {
+async function main(base,register) {
   const browser=await chromium.launch({channel:'chrome',headless:true})
   const owner=await browser.newPage({viewport:{width:1366,height:850}})
   const visitor=await browser.newPage({viewport:{width:390,height:844}})
@@ -14,6 +13,7 @@ async function main() {
   }
   let path
   try {
+    for(const page of [owner,visitor]) await register(page)
     await owner.goto(base)
     const first=owner.locator('.card').first()
     await first.waitFor()
@@ -88,8 +88,9 @@ async function main() {
     assert.deepEqual(errors,[])
     console.log('PASS desktop + mobile: worlds, profile, create, two identities, reactions, reply, persistence, edit, delete, search, sort, list, random')
   } finally {
-    if(path) await owner.request.delete(base+path)
+    if(path) await owner.request.delete(base+path,{headers:{Origin:new URL(base).origin}})
     await browser.close()
   }
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports=main
+if(require.main===module)require('./auth.cjs').run(main).catch(e=>{console.error(e);process.exitCode=1})

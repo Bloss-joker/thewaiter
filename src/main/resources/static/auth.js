@@ -5,7 +5,7 @@ export function createAuth({api,state,ask,toast}) {
   const request=$('#request-code'), submit=$('#verify-code'), help=$('#mail-help')
   const tabs=[...dialog.querySelectorAll('[data-purpose]')]
   const rate=new Map()
-  let purpose='login', current, timer, busy=false
+  let purpose='login', current, timer, busy=false, returnHash='#home'
   const address=()=>email.value.trim().toLowerCase()
   function notice(message='',error=false) {
     const line=$('#auth-notice')
@@ -35,15 +35,17 @@ export function createAuth({api,state,ask,toast}) {
     $('#auth-title').textContent=reg?'加入失业者公会':'欢迎回到公会'
     $('#nick-field').hidden=!reg
     nickname.disabled=!reg
-    $('#auth-note').textContent=reg?'注册后，本次访客的帖子、收藏、私信和伪简历将归入新账号。':'无需密码。当前访客的内容会单独保留，退出账号后可继续使用。'
+    $('#auth-note').textContent=reg?'通过邮箱验证即可加入公会，发布岗位、收藏和联系招聘者。':'使用邮箱验证码登录，即可发布岗位、收藏和联系招聘者。'
     help.hidden=current.configured
     help.open=false
     notice()
     pending(false)
   }
-  function open(value='login') {
+  function open(value='login',destination=location.hash) {
+    if(!current)return
     if(current.authenticated) return toast('当前已经登录')
     if(busy)return
+    returnHash=['#login','#register',''].includes(destination)?'#home':destination
     nickname.value=state.me.nickname
     mode(value)
     if(!dialog.open) dialog.showModal()
@@ -91,14 +93,14 @@ export function createAuth({api,state,ask,toast}) {
     } finally {pending(false)}
   }
   // Discard every account-bound in-memory view and draft before changing identities.
-  function resetViews() {
-    history.replaceState(null,'','#home')
+  function resetViews(destination='#home') {
+    history.replaceState(null,'',destination)
     location.reload()
   }
-  function complete(message) {
+  function complete(message,destination) {
     sessionStorage.setItem('guild-auth-result',message)
     localStorage.setItem('guild-session-change',String(Date.now()))
-    resetViews()
+    resetViews(destination)
   }
   form.onsubmit=async e=>{
     e.preventDefault()
@@ -108,7 +110,7 @@ export function createAuth({api,state,ask,toast}) {
     notice()
     try {
       await api('auth/'+purpose,'POST',{email:address(),code:code.value,nickname:purpose==='register'?nickname.value.trim():undefined})
-      complete(purpose==='login'?'登录成功，欢迎回来！':'注册成功，已保留你的访客资料')
+      complete(purpose==='login'?'登录成功，欢迎回来！':'注册成功，欢迎加入公会！',returnHash)
     } catch(err) {
       if(err.status===409)rate.delete(address())
       notice(err.message,true)

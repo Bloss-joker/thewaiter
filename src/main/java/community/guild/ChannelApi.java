@@ -30,6 +30,7 @@ class ChannelApi {
     record Post(long id, String kind, String author, int avatar, String body, Instant createdAt,
                 long likes, boolean liked, boolean mine, List<Reply> replies) {}
 
+    @GuestAccess
     @GetMapping
     List<Post> list(@RequestAttribute long viewer) {
         return store.list(viewer);
