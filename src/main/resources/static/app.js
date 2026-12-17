@@ -2,6 +2,7 @@ import {avatar,coin,icon,item} from './icons.js'
 import {createMessages} from './messages.js'
 import {mountForum} from './channel.js'
 import {mountResume} from './resume.js'
+import {mountLife} from './life.js'
 import {createAuth} from './auth.js'
 
 const $ = selector => document.querySelector(selector)
@@ -186,8 +187,8 @@ function requireLogin(destination) {
 const context={api,esc,ask,toast,time,show,heading,byline,state,tile,openJob,modal,requireLogin,signedIn:()=>auth.signedIn()}
 const messages=createMessages(context)
 const auth=createAuth(context)
-const pages={forum:mountForum,resume:mountResume,messages:messages.mount}
-const privateRoute=/^#(?:messages|resume|saved|mine|publish)(?:\/|$)/
+const pages={forum:mountForum,resume:mountResume,messages:messages.mount,life:mountLife}
+const privateRoute=/^#(?:messages|resume|life|saved|mine|publish)(?:\/|$)/
 let controller
 function navigate() {
   if (state.ready && privateRoute.test(location.hash) && !auth.signedIn()) {
@@ -197,7 +198,7 @@ function navigate() {
     requireLogin(destination)
     return
   }
-  const [,page,world]=location.hash.match(/^#(worlds|saved|mine|home|forum|resume|messages)(?:\/(.+))?$/)||[]
+  const [,page,world]=location.hash.match(/^#(worlds|saved|mine|home|forum|resume|messages|life)(?:\/(.+))?$/)||[]
   team.close()
   controller?.abort()
   controller=new AbortController()

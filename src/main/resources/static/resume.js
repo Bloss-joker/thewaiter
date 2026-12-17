@@ -13,6 +13,14 @@ const sample={
   wish:'末班车时间管理员，按趟结算，每次领回一个傍晚。'
 }
 let draft
+export async function appendExperience(api,text,signal) {
+  const values=draft||await api('resume')
+  if(signal.aborted)return
+  const ideas=[values.ideas,text].filter(Boolean).join('\n\n')
+  if(ideas.length>fields.find(([key])=>key==='ideas')[3])
+    throw new Error('伪简历的脑补栏空间不足，请先整理内容或下载卡片')
+  draft={...values,ideas}
+}
 export async function mountResume({api,esc,toast,state},root,signal) {
   let saved=await api('resume')
   if(signal.aborted) return
@@ -25,6 +33,7 @@ export async function mountResume({api,esc,toast,state},root,signal) {
         ${fields.map(([k,name,hint,max])=>`<label class="resume-field">
           <span class="space-between">${name}<small id="n-${k}"></small></span>
           <textarea name="${k}" rows="${k==='wish'?2:3}" placeholder="${hint}" maxlength="${max}">${esc((draft||saved)[k])}</textarea></label>`).join('')}
+        <a class="resume-life" href="#life">${icon('magic')} 给一件小事算算工龄</a>
         <div class="actions"><small id="draft-status"></small><button type="button" class="secondary" id="revert">撤销修改</button>
         <button class="primary">保存伪简历</button></div>
       </form>

@@ -26,6 +26,7 @@ class RedisRateLimiter {
         int limit = switch (route) {
             case "/api/auth/code" -> 12;
             case "/api/jobs" -> 30;
+            case "/api/life/generate" -> 30;
             default -> 0;
         };
         if (limit == 0) return 0;
