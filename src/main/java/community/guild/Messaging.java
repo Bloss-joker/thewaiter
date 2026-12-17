@@ -49,9 +49,17 @@ final class Messaging {
         }
     }
 
+    enum OfferStatus { PENDING, JOINED, DECLINED }
+
+    record Offer(long id, OfferStatus status, String title, String world, String location,
+                 String amount, String currency, String period, Instant offeredAt, Instant joinedAt) {}
+
+    record Decision(long offerId, Boolean accept) {}
+    record Employee(long chatId, String nickname, int avatar, Instant joinedAt) {}
+
     record Chat(long id, long jobId, String title, String world, int icon, boolean deleted,
                 String peer, int avatar, boolean recruiter, boolean demo,
-                String preview, Instant updatedAt, long unread) {}
+                String preview, Instant updatedAt, long unread, Offer offer) {}
 
     record Message(long id, boolean mine, String body, Instant createdAt, boolean resume) {}
 

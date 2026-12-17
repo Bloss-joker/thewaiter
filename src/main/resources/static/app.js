@@ -104,6 +104,10 @@ function card(j) {
         <button type="button" data-action="discuss" aria-label="讨论 ${j.commentCount}">${icon('message')} ${j.commentCount}</button>
       </div>
     </div>
+    ${state.page==='mine'&&j.mine?`<div class="job-management">
+      <button type="button" class="soft" data-action="employees">${icon('team')}员工列表</button>
+      <button type="button" class="secondary" data-action="inquiries">${icon('message')}查看消息</button>
+    </div>`:''}
   </article>`
 }
 function getResults() {
@@ -194,6 +198,7 @@ function navigate() {
     return
   }
   const [,page,world]=location.hash.match(/^#(worlds|saved|mine|home|forum|resume|messages)(?:\/(.+))?$/)||[]
+  team.close()
   controller?.abort()
   controller=new AbortController()
   const {signal}=controller
@@ -236,7 +241,7 @@ function ask(title,message,confirmText) {
   dialogCheck.innerHTML=`<h2 id="check-title">${esc(title)}</h2><p>${esc(message)}</p>
     <form method="dialog" class="actions">
       <button class="secondary" value="cancel" autofocus>取消</button>
-      <button class="${confirmText.startsWith('发送')?'primary':'danger'}" value="yes">${esc(confirmText)}</button>
+      <button class="${/^(发送|确认入职|去填写)/.test(confirmText)?'primary':'danger'}" value="yes">${esc(confirmText)}</button>
     </form>`
   dialogCheck.returnValue=''
   dialogCheck.showModal()
@@ -278,10 +283,83 @@ function contact(j) {
   return `<div class="contact-strip">
     ${avatar(j.avatar)}
     <div><strong>${esc(j.contact||j.author)}</strong><span>${j.mine?'我的岗位':'岗位联系人'}</span></div>
-    <div class="contact-buttons">${saveButton(j).replace('</button>',`${j.saved?'已收藏':'收藏'}</button>`)}
+    <div class="contact-buttons">${j.mine?saveButton(j):saveButton(j).replace('</button>',`${j.saved?'已收藏':'收藏'}</button>`)}
+      ${j.mine?`<button type="button" class="secondary" data-action="employees">${icon('team')}员工列表</button>`:''}
       <button class="primary" data-action="${j.mine?'inquiries':'chat'}">${icon('message')}${j.mine?'查看消息':'立即沟通'}</button></div>
   </div>`
 }
+const team = $('#team')
+const joinedDate = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric'})
+function teamMember(chatId,name,face,description,unread=0) {
+  return `<li><a href="#messages/${chatId}" class="member-row">
+    ${avatar(face)}
+    <div><strong>${esc(name)}</strong><span>${esc(description)}</span></div>
+    ${unread?`<b class="badge">${unread}</b>`:''}
+    <span class="soft">${icon('message')}发消息</span>
+  </a></li>`
+}
+
+function showTeam(job,initialTab) {
+  const tabs={employees:'员工列表',inquiries:'岗位沟通'}
+  team.innerHTML=`<div class="dialog-heading">
+      ${tile(job)}
+      <div><h2 id="team-title">${esc(job.title)}</h2><p>${esc(job.world)}</p></div>
+      <button class="close" aria-label="关闭">${icon('close')}</button>
+    </div>
+    <div class="team-tabs">${Object.entries(tabs).map(([key,label])=>
+      `<button type="button" data-team-tab="${key}" aria-controls="team-list">${label}</button>`).join('')}
+      <button class="team-refresh" aria-label="刷新列表">${icon('refresh')}</button>
+    </div>
+    <section id="team-list" aria-live="polite"></section>`
+  const panel=team.querySelector('#team-list')
+  const buttons=team.querySelectorAll('[data-team-tab]')
+  let tab=initialTab, version=0
+  async function load(next) {
+    tab=next
+    const request=++version
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.teamTab===tab)))
+    panel.innerHTML='<p class="muted">正在加载…</p>'
+    try {
+      const employees=tab==='employees'
+      const rows=employees?await api(`jobs/${job.id}/employees`):
+        (await api('chats')).filter(c=>c.recruiter && c.jobId===job.id)
+      if(request!==version||!panel.isConnected||!team.open) return
+      if(!rows.length) {
+        panel.innerHTML=employees?`<div class="team-empty">${item(11)}<strong>还没有员工入职</strong>
+          <p>从岗位私信发出邀请，对方确认入职后就会出现在这里。</p>
+          <button type="button" class="soft">查看岗位沟通${icon('right')}</button></div>`:
+          `<div class="team-empty">${item(10)}<strong>还没有人来信</strong>
+          <p>收到求职者的消息后，就可以在聊天里邀请对方入职。</p></div>`
+        if(employees) panel.querySelector('button').onclick=()=>load('inquiries')
+        return
+      }
+      const labels={PENDING:'等待确认',DECLINED:'已拒绝',JOINED:'已入职'}
+      const list=rows.map(row=>{
+        if(employees) return teamMember(row.chatId,row.nickname,row.avatar,joinedDate.format(new Date(row.joinedAt))+' 入职')
+        return teamMember(row.id,row.peer,row.avatar,labels[row.offer?.status]||'沟通中',row.unread)
+      })
+      panel.innerHTML=`<p class="team-count">${employees?'已入职':'已沟通'} ${list.length} 人</p><ul>${list.join('')}</ul>`
+    } catch(error) {
+      if(request===version) panel.innerHTML=`<p class="muted">${esc(error.message)}</p>`
+    }
+  }
+  buttons.forEach(btn=>btn.onclick=()=>load(btn.dataset.teamTab))
+  team.querySelector('.team-refresh').onclick=()=>load(tab)
+  team.querySelector('.close').onclick=()=>team.close()
+  team.onclick=async event=>{
+    const chatLink=event.target.closest('a[href]')
+    if(!chatLink || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    if($('#reply')?.dataset.dirty && !await ask('离开讨论？','你还没有发出这条回复。','放弃回复')) return
+    team.close()
+    modal.close()
+    location.hash=chatLink.hash
+  }
+  team.showModal()
+  load(initialTab)
+}
+team.onclose=()=>{if(!team.open)team.replaceChildren()}
+
 function showJob(j,discuss=false) {
   state.detail=j
   show(`<div class="detail-header">${summary(j,true)}
@@ -450,7 +528,7 @@ async function act(btn) {
   if (action==='about') return about()
   if (action==='retry') return boot()
   if (!state.ready) return toast('正在连接公会，请稍后再试')
-  if (['chat','inquiries','save','like','edit','remove','remove-reply','profile','login'].includes(action)) {
+  if (['chat','inquiries','employees','save','like','edit','remove','remove-reply','profile','login'].includes(action)) {
     if (!requireLogin(j ? '#job/'+j.id : location.hash)) return
   }
   switch(action) {
@@ -496,20 +574,14 @@ async function act(btn) {
       location.hash='messages/'+chat.id
       return
     }
-    case 'inquiries': {
-      const chats=await api('chats')
-      const chat=chats.find(c=>c.jobId===j.id)
-      if (!chat) return toast('这个岗位暂时没有收到私信')
-      modal.close()
-      location.hash='messages/'+chat.id
-      return
-    }
+    case 'employees':
+    case 'inquiries': return showTeam(j,action)
     case 'edit': return editor(j)
     case 'share':
       await navigator.clipboard.writeText(`${location.origin}/#job/${j.id}`)
       return toast('岗位链接已复制')
     case 'remove':
-      if (!await ask('删除这个岗位？','岗位和全部讨论将一并删除，无法恢复。','确认删除')) return
+      if (!await ask('删除这个岗位？','岗位和讨论将被删除，员工列表将关闭，待确认的邀请会失效。聊天记录会保留。','确认删除')) return
       await api(`jobs/${j.id}`,'DELETE')
       state.jobs=state.jobs.filter(x=>x.id!==j.id)
       modal.close()

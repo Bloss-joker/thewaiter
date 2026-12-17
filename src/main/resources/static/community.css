@@ -96,6 +96,55 @@ dialog.detail { width:min(790px,94vw); padding:30px 34px 0 }
   .detail .description,.detail-part ol { font-size:14px }
 }
 
+/* Hiring and team directory */
+.job-management { display:flex; gap:10px; grid-column:1/-1; margin:0 0 17px }
+.job-management button { flex:1; padding:0 7px; height:38px; font-size:14px; justify-content:center }
+.list .job-management { margin:12px 0 0 }
+.contact-strip>div:nth-child(2),#confirm p { min-width:0; overflow-wrap:anywhere }
+.contact-buttons [data-action=employees] { padding-inline:13px; color:var(--blue-ink) }
+#team { width:min(536px,94vw); padding:0; overflow:hidden }
+#team[open] { display:flex; flex-direction:column }
+#team .dialog-heading { margin:0; padding:24px 24px 17px; background:linear-gradient(120deg,#f3f7ff,#fff); overflow:auto }
+#team .dialog-heading div { flex:1; min-width:0 }
+#team h2 { font-size:20px }
+#team .dialog-heading p { margin-top:3px; color:var(--muted); font-size:14px; overflow-wrap:anywhere }
+#team .tile { width:50px; height:50px }
+.team-tabs { display:flex; align-items:center; gap:24px; padding:0 24px; border-bottom:var(--border); color:var(--muted) }
+.team-tabs [data-team-tab] { padding:12px 0; border-bottom:3px solid transparent; font-weight:600 }
+.team-tabs [aria-pressed=true] { border-color:var(--blue); color:var(--blue-ink) }
+.team-refresh { width:34px; height:34px; margin-left:auto; border-radius:50% }
+.team-refresh:hover { background:var(--surface) }
+#team-list { min-height:150px; max-height:55dvh; padding:0 24px 14px; overflow:auto }
+#team-list ul { margin:0; padding:0; list-style:none }
+#team-list li+li { border-top:var(--border) }
+.team-count { color:var(--muted); margin:16px 0 4px; font-size:13px }
+.member-row { display:flex; gap:12px; align-items:center; padding:14px 0 }
+.member-row .avatar { width:42px; height:42px }
+.member-row div { min-width:0; flex:1; overflow-wrap:anywhere }
+.member-row div span { display:block; font-size:13px; color:var(--muted); margin-top:3px }
+.member-row:hover .soft { background:#e2ebff }
+.team-empty { padding:28px 0 18px; display:grid; justify-items:center; text-align:center; gap:10px }
+.team-empty .pixel { width:55px; height:55px }
+.team-empty p { font-size:14px; line-height:1.65; color:var(--muted); max-width:22em }
+.team-empty button { margin-top:5px }
+@media(min-width:691px) {
+  .list .job-management { margin:-10px 0 -6px; justify-content:flex-end }
+  .list .job-management button { flex:0 0 124px }
+}
+@media(max-width:690px) {
+  .contact-buttons:has([data-action=employees]) button { padding-inline:8px; gap:4px }
+  .contact-buttons [data-action=employees] { flex:1 }
+  #team .dialog-heading { padding:18px 16px 14px }
+  #team h2 { font-size:17px }
+  #team .tile { width:44px; height:44px }
+  .team-tabs,#team-list { padding-inline:16px }
+  .member-row { gap:9px }
+  .member-row .soft { font-size:13px; padding:9px }
+}
+@media(max-width:370px) {
+  .contact-buttons:has([data-action=employees]) button:not([data-action=save]) svg { display:none }
+}
+
 /* Personal page */
 .resume-grid,.forum-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr); gap:24px; align-items:start }
 #resume-editor { padding:24px 27px; gap:17px }

@@ -42,6 +42,21 @@ class ChatApi {
         return store.open(viewer, request.jobId());
     }
 
+    @PostMapping("/chats/{id}/offer")
+    Offer invite(@RequestAttribute long viewer, @PathVariable long id) {
+        return store.inviteToJob(viewer, id);
+    }
+
+    @PutMapping(value = "/chats/{id}/offer", consumes = APPLICATION_JSON_VALUE)
+    Offer decide(@RequestAttribute long viewer, @PathVariable long id, @RequestBody Decision decision) {
+        return store.decide(viewer, id, decision);
+    }
+
+    @GetMapping("/jobs/{id}/employees")
+    List<Employee> employees(@RequestAttribute long viewer, @PathVariable long id) {
+        return store.employees(viewer, id);
+    }
+
     @GetMapping("/chats/{id}/messages")
     List<Message> messages(@RequestAttribute long viewer, @PathVariable long id) {
         return store.messages(viewer, id);

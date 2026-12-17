@@ -44,6 +44,11 @@ export function createMessages(ctx) {
       <div class="contacts"></div>
     </aside>
     <div class="conversation">${active?'':`<div class="empty">${item(10)}<p>从岗位详情点击「立即沟通」，开始一段对话。</p><a href="#home" class="soft">去岗位广场</a></div>`}</div>`
+    function offerLabel(chat) {
+      if(chat.offer?.status==='JOINED') return '<b class="offer-joined">已入职</b>'
+      if(chat.offer?.status!=='PENDING'||chat.deleted) return ''
+      return `<b class="offer-pending">${chat.recruiter?'已邀请':'待确认'}</b>`
+    }
     function list() {
       const term=$('.contact-search input').value.trim().toLowerCase()
       const rows=chats.filter(c=>(tab==='全部'||(tab==='未读'?c.unread:c.recruiter)) &&
@@ -51,7 +56,7 @@ export function createMessages(ctx) {
       const html=rows.map(c=>`<a class="chat-row ${c.id===id?'selected':''}" href="#messages/${c.id}">
         ${avatar(c.avatar)}
         <div><div class="space-between"><strong>${esc(c.peer)}</strong>${time(c.updatedAt)}</div>
-        <div class="row-job">${esc(c.title)}</div>
+        <div class="row-job">${offerLabel(c)}${esc(c.title)}</div>
         <div class="space-between"><span>${esc(c.preview||'尚未发送消息')}</span>
         ${c.unread?`<b class="badge">${c.unread}</b>`:''}</div></div>
       </a>`).join('')||'<p class="empty">暂无相关消息</p>'
@@ -62,28 +67,100 @@ export function createMessages(ctx) {
       }
       setUnread(chats.reduce((n,c)=>n+c.unread,0))
     }
-    function conversation() {
-      if(!active) return
+    function drawHeader() {
       const c=active
-      $('.conversation').innerHTML=`<div class="chat-heading">
+      $('.chat-heading').innerHTML=`
         <a class="chat-back" href="#messages" aria-label="返回消息列表">${icon('left')}</a>
         ${avatar(c.avatar)}<div><h2>${esc(c.peer)}</h2>
-        <p>${c.demo?'虚拟联系人 · 首条自动回复':c.recruiter?'求职者':'岗位联系人'}</p></div>
-        <button class="soft" id="make-call" ${c.demo?'title="虚拟联系人仅支持文字"':''}>${icon('phone')}语音通话</button>
-      </div>
-      <button class="linked-job" type="button" ${c.deleted?'disabled':''}>
+        <p>${c.demo?'虚拟联系人 · 自动回复':c.recruiter?(c.offer?.status==='JOINED'?'已入职员工':'求职者'):'岗位联系人'}</p></div>
+        <button class="soft" id="make-call" ${c.demo?'title="虚拟联系人仅支持文字"':''}>${icon('phone')}语音通话</button>`
+      $('.linked-job').disabled=c.deleted
+      $('.linked-job').innerHTML=`
         ${tile(c)}<strong>${esc(c.title)}</strong><span>${c.deleted?'岗位已删除':esc(c.world)}</span>
-        ${c.deleted?'':icon('right')}
-      </button>
+        ${c.deleted?'':icon('right')}`
+      $('#make-call').onclick=()=>c.demo?toast('虚拟联系人只回复文字，和真实访客可以语音通话'):voice.dial(c)
+    }
+    function pay(offer) {
+      return `${offer.amount} ${offer.currency} / ${offer.period}`
+    }
+    function drawOffer() {
+      const {offer,deleted,recruiter}=active
+      $('#send-offer').hidden=!recruiter||deleted||!!offer
+      const card=$('.offer-card')
+      card.hidden=!offer
+      if(!offer)return
+      const pending=offer.status==='PENDING'
+      const status=pending&&deleted?'EXPIRED':offer.status
+      const label={
+        PENDING:recruiter?'已邀请，等待对方确认':'收到入职邀请',
+        JOINED:'已入职',
+        DECLINED:recruiter?'对方已拒绝':'已拒绝',
+        EXPIRED:'邀请已失效'
+      }[status]
+      const terms=`${offer.world} · ${offer.location} · ${pay(offer)}`
+      card.dataset.status=status
+      card.innerHTML=`<div class="offer-info">
+          <div class="offer-title"><b>${icon(status==='JOINED'?'check':'case')}${label}</b>
+            <strong title="${esc(offer.title)}">${esc(offer.title)}</strong>
+          </div>
+          <p title="${esc(terms)}"><span>${esc(pay(offer))}</span> · ${esc(offer.world)} · ${esc(offer.location)}</p>
+        </div>
+        ${status==='PENDING'&&!recruiter?`<div class="offer-actions">
+          <button type="button" id="decline-offer" class="secondary">拒绝</button>
+          <button type="button" id="accept-offer" class="primary">接受工作</button>
+        </div>`:''}`
+    }
+    async function handleOffer(event) {
+      const button=event.target.closest('button')
+      if(!button||active.deleted)return
+      const {offer,peer,title}=active
+      const sending=button.id==='send-offer'
+      const accept=button.id==='accept-offer'
+      let prompt
+      if(sending) {
+        prompt=['发送入职邀请？',`邀请 ${peer} 担任「${title}」。对方确认入职后，将加入这个岗位的员工列表。`,'发送邀请']
+      } else if(accept) {
+        prompt=['确认入职？',`「${offer.title}」 · ${offer.world} · ${offer.location}，薪酬为 ${pay(offer)}。确认后，你将加入这个岗位的员工列表。`,'确认入职']
+      } else {
+        prompt=['拒绝入职邀请？',`拒绝「${offer.title}」的邀请后，将无法再次接受这份邀请。`,'确认拒绝']
+      }
+      if(!await ask(...prompt)||signal.aborted||!button.isConnected||button.hidden)return
+      const controls=[$('#send-offer'),...root.querySelectorAll('.offer-actions button')]
+      controls.forEach(el=>el.disabled=true)
+      try {
+        const result=await api(`chats/${id}/offer`,sending?'POST':'PUT',sending?{}:{offerId:offer.id,accept})
+        if(signal.aborted)return
+        active.offer=result
+        drawOffer()
+        toast(sending?'入职邀请已发送':accept?'已确认入职':'已拒绝邀请')
+      } catch(error) {
+        toast(error.message)
+      } finally {
+        controls.forEach(el=>el.disabled=false)
+        if(!signal.aborted)refresh(true).catch(error=>toast(error.message))
+      }
+    }
+    function conversation() {
+      if(!active) return
+      $('.conversation').innerHTML=`<div class="chat-heading"></div>
+      <div class="chat-job">
+        <button class="linked-job" type="button"></button>
+        <button type="button" class="soft" id="send-offer" hidden>${icon('case')}发送入职邀请</button>
+      </div>
+      <section class="offer-card" aria-live="polite" hidden></section>
       <section class="messages-stream" role="log" aria-label="消息记录"></section>
       <form id="send-chat">
         <div class="chat-toolbar">
           <button type="button" id="suggest">${icon('magic')}打个招呼</button>
           <button type="button" id="attach">${icon('paper')}发送伪简历</button>
         </div>
-        <textarea name="body" rows="2" maxlength="2000" required placeholder="输入消息…" aria-label="私信内容">${esc(drafts.get(c.id))}</textarea>
+        <textarea name="body" rows="2" maxlength="2000" required placeholder="输入消息…" aria-label="私信内容">${esc(drafts.get(id))}</textarea>
         <div class="actions"><small>Enter 发送，Shift + Enter 换行</small><button class="primary">${icon('send')}发送</button></div>
       </form>`
+      drawHeader()
+      drawOffer()
+      $('#send-offer').onclick=handleOffer
+      $('.offer-card').onclick=handleOffer
       const form=$('#send-chat'), text=form.elements.body
       text.oninput=()=>drafts.set(id,text.value)
       text.onkeydown=e=>{
@@ -93,12 +170,11 @@ export function createMessages(ctx) {
         }
       }
       $('#suggest').onclick=()=>{
-        if(!text.value) text.value=c.recruiter?'你好！想聊聊你对这个岗位的想法。':`你好，我对「${c.title}」很感兴趣，可以聊聊这个岗位吗？`
+        if(!text.value) text.value=active.recruiter?'你好！想聊聊你对这个岗位的想法。':`你好，我对「${active.title}」很感兴趣，可以聊聊这个岗位吗？`
         drafts.set(id,text.value)
         text.focus()
       }
-      $('.linked-job').onclick=()=>openJob(c.jobId).catch(err=>toast(err.message))
-      $('#make-call').onclick=()=>c.demo?toast('虚拟联系人只回复文字，和真实访客可以语音通话'):voice.dial(c)
+      $('.linked-job').onclick=()=>openJob(active.jobId).catch(err=>toast(err.message))
       $('#attach').onclick=async()=>{
         try {
           const r=await api('resume')
@@ -109,7 +185,7 @@ export function createMessages(ctx) {
             return
           }
           show(`${heading('确认发送伪简历')}
-            <p class="muted">发给 ${esc(c.peer)} · ${esc(c.title)}。对方将保留下面这份副本。</p>
+            <p class="muted">发给 ${esc(active.peer)} · ${esc(active.title)}。对方将保留下面这份副本。</p>
             <div class="resume-body">${entries.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</div>
             <div class="actions"><button class="secondary" data-action="close">取消</button>
             <button id="send-copy" class="primary">确认发送</button></div>`,'send-copy')
@@ -165,8 +241,10 @@ export function createMessages(ctx) {
       const current=chats.find(x=>x.id===id)
       if(current) {
         const changed=['title','peer','avatar','deleted','world','icon'].some(k=>active[k]!==current[k])
+        const offerChanged=active.offer?.id!==current.offer?.id || active.offer?.status!==current.offer?.status
         active=current
-        if(changed) conversation()
+        if(changed||offerChanged) drawHeader()
+        if(changed||offerChanged) drawOffer()
         drawMessages(rows,force)
         const latest=rows.at(-1)?.id
         if(!document.hidden && latest && (latest!==last||active.unread)) {

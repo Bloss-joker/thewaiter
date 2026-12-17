@@ -39,3 +39,20 @@ CREATE TABLE IF NOT EXISTS guild_messages (
     FOREIGN KEY (sender_id) REFERENCES guild_members(id),
     FOREIGN KEY (recipient_id) REFERENCES guild_members(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- One chat per applicant and job. A joined offer is the employee record.
+CREATE TABLE IF NOT EXISTS guild_offers (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    chat_id BIGINT NOT NULL UNIQUE,
+    status ENUM('PENDING','JOINED','DECLINED') NOT NULL DEFAULT 'PENDING',
+    title VARCHAR(60) NOT NULL,
+    world VARCHAR(48) NOT NULL,
+    location VARCHAR(80) NOT NULL,
+    amount VARCHAR(24) NOT NULL,
+    currency VARCHAR(24) NOT NULL,
+    period VARCHAR(16) NOT NULL,
+    offered_ms BIGINT NOT NULL,
+    joined_ms BIGINT,
+    CHECK ((status = 'JOINED') = (joined_ms IS NOT NULL)),
+    FOREIGN KEY (chat_id) REFERENCES guild_chats(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

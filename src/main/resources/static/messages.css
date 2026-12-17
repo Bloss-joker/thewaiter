@@ -21,6 +21,8 @@
 .chat-row strong,.chat-row span,.row-job,.linked-job strong,.linked-job span:not(.tile),.chat-heading h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .chat-row span { font-size:13px; color:#78869b }
 .row-job { margin:3px 0; font-size:13px; color:#4f5e78 }
+.offer-pending { color:var(--blue-ink); margin-right:6px }
+.offer-joined { color:#137453; margin-right:6px }
 .chat-heading { padding:18px 26px; gap:12px; min-height:84px; border-bottom:var(--border) }
 .chat-heading h2 { font-size:18px }
 .chat-heading>div { min-width:0 }
@@ -28,11 +30,23 @@
 .chat-heading .soft { margin-left:auto }
 .chat-back { display:none }
 .conversation>.empty { margin:auto }
-.linked-job { background:#fff; justify-content:flex-start; border-bottom:var(--border); gap:10px; padding:12px 26px; font-size:15px; text-align:left }
+.chat-job { display:flex; align-items:center; padding:0 26px; gap:14px; border-bottom:var(--border) }
+.linked-job { flex:1; min-width:0; justify-content:flex-start; gap:10px; padding:12px 0; font-size:15px; text-align:left }
 .linked-job .tile { width:32px; height:32px; border-radius:8px }
 .linked-job .line { margin-left:auto; color:var(--subtle) }
 .linked-job:disabled { cursor:default }
 .linked-job span:not(.tile) { color:var(--muted); font-size:13px; max-width:36% }
+.offer-card { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 26px; border-bottom:var(--border); background:#f5f7fa; color:#57677d }
+.offer-card[data-status=PENDING] { background:#edf4ff; color:var(--blue-ink); border-color:#d4e3fc }
+.offer-card[data-status=JOINED] { background:#eaf9f2; color:#137453; border-color:#d1eddf }
+.offer-info { min-width:0; line-height:1.5 }
+.offer-title,.offer-title b,.offer-actions { display:flex; align-items:center; gap:9px }
+.offer-title b { flex:none; gap:5px; font-size:14px }
+.offer-title strong,.offer-info p { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.offer-title strong { color:var(--text) }
+.offer-info p { font-size:13px; color:#52617a; margin-top:3px }
+.offer-info p span { color:var(--text); font-weight:600 }
+.offer-actions button { font-size:14px; padding:0 14px; height:36px; border-radius:9px }
 .messages-stream { flex:1; min-height:0; overflow:auto; background:#f6f8fc; padding:10px 25px 22px; overscroll-behavior:contain }
 .messages-stream .empty { font-size:14px; padding:45px 0 }
 .msg-time { margin:12px 0; text-align:center; color:var(--subtle); font:13px Arial,sans-serif }
@@ -67,6 +81,9 @@ dialog#voice { width:min(372px,90vw); text-align:center; color:white; background
   .chat-row .avatar { width:37px; height:37px }
   .mail-tab { padding:12px 15px }
   .messages-stream { padding-inline:16px }
+  .chat-job { padding-inline:16px }
+  .offer-card { padding:11px 16px }
+  .offer-actions button { padding-inline:11px }
 }
 @media(max-width:760px) {
   body:has(.messenger) footer { display:none }
@@ -82,7 +99,9 @@ dialog#voice { width:min(372px,90vw); text-align:center; color:white; background
   .chat-heading p { font-size:12px }
   .chat-heading .avatar { width:35px; height:35px }
   .chat-heading .soft { font-size:12px; padding:7px; gap:3px }
-  .linked-job { padding:10px 13px; font-size:14px; gap:7px }
+  .chat-job { padding-inline:13px; gap:8px }
+  .linked-job { padding:10px 0; font-size:14px; gap:7px }
+  #send-offer { padding:8px 10px; gap:4px; font-size:13px }
   .linked-job .tile { width:29px; height:29px }
   .messages-stream { padding:5px 12px 20px }
   .bubble-line { gap:8px }
@@ -95,4 +114,11 @@ dialog#voice { width:min(372px,90vw); text-align:center; color:white; background
   #send-chat textarea { width:calc(100% - 81px) }
   #send-chat .primary { padding:0 12px }
   .chat-toolbar { font-size:13px }
+}
+@media(max-width:520px), (min-width:761px) and (max-width:860px) {
+  .chat-job:has(#send-offer:not([hidden])) .linked-job span:not(.tile) { display:none }
+  .offer-card { padding:10px 13px; gap:8px; flex-wrap:wrap }
+  .offer-info { width:100% }
+  .offer-actions { flex:1; justify-content:flex-end }
+  .offer-actions button { height:34px; padding-inline:16px }
 }

@@ -1,5 +1,6 @@
 // Single-colour line icons share a 24-unit grid.
 const paths = {
+  team:'M15 20v-1a6 5 0 0 0-12 0v1M12.5 7.5a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0ZM16 4.5a3.5 3.5 0 0 1 0 6.5M17 14.5q4 1 4 5',
   logout:'M10 4H4v16h6M15 7l5 5-5 5M20 12H9',
   paper:'M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6M9 17h5',
   send:'m21 3-6 18-4-8-8-4Zm0 0L11 13',
