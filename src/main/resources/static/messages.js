@@ -1,5 +1,6 @@
 import {avatar,icon,item} from './icons.js'
 import {createVoice} from './voice.js'
+import {openInterview} from './interview.js'
 
 export function createMessages(ctx) {
   const {api,esc,toast,ask,state,openJob,tile,time,show,heading,modal}=ctx
@@ -32,7 +33,8 @@ export function createMessages(ctx) {
     const $=s=>root.querySelector(s)
     let chats=await api('chats')
     if(signal.aborted) return
-    let active=chats.find(c=>c.id===Number(chatId))
+    const interviewId=chatId?.match(/^(\d+)\/interview$/)?.[1]
+    let active=chats.find(c=>c.id===Number(interviewId||chatId))
     if(!active&&matchMedia('(min-width:761px)').matches) active=chats[0]
     const id=active?.id
     let tab='全部', last=0, generation=0
@@ -153,6 +155,7 @@ export function createMessages(ctx) {
         <div class="chat-toolbar">
           <button type="button" id="suggest">${icon('magic')}打个招呼</button>
           <button type="button" id="attach">${icon('paper')}发送伪简历</button>
+          <button type="button" id="open-interview">${icon('team')}反向面试</button>
         </div>
         <textarea name="body" rows="2" maxlength="2000" required placeholder="输入消息…" aria-label="私信内容">${esc(drafts.get(id))}</textarea>
         <div class="actions"><small>Enter 发送，Shift + Enter 换行</small><button class="primary">${icon('send')}发送</button></div>
@@ -160,6 +163,11 @@ export function createMessages(ctx) {
       drawHeader()
       drawOffer()
       $('#send-offer').onclick=handleOffer
+      $('#open-interview').onclick=()=>openInterview(ctx,active,signal,()=>refresh(true))
+      if(Number(interviewId)===active.id){
+        history.replaceState(null,'','#messages/'+active.id)
+        $('#open-interview').click()
+      }
       $('.offer-card').onclick=handleOffer
       const form=$('#send-chat'), text=form.elements.body
       text.oninput=()=>drafts.set(id,text.value)

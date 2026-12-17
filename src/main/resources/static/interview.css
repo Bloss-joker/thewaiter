@@ -1,0 +1,41 @@
+.contact-buttons [data-action=interview] { color:var(--blue-ink); padding-inline:14px }
+#open-interview { color:var(--blue-ink); font-weight:600 }
+.chat-toolbar { flex-wrap:wrap; row-gap:10px }
+#interview { padding:0; width:min(585px,94vw); overflow-wrap:anywhere }
+.interview-head { display:flex; gap:13px; align-items:center; padding:22px 25px; background:linear-gradient(115deg,#e3f1ff,#f3f6ff) }
+.interview-head .pixel { width:46px; height:46px }
+.interview-head .close { margin-left:auto; background:white }
+.interview-head span,#interview small { color:#667995; display:block; font-size:13px; line-height:1.65 }
+.interview-head h2 { margin-bottom:4px }
+.interview-main { padding:20px 25px 24px }
+#interview-note,#interview-choice p { margin:0 0 15px; line-height:1.7; color:#526681; font-size:14px }
+#interview-thread article { margin-bottom:16px; padding:15px 18px; background:#f6f8fc; border-radius:14px }
+#interview-thread p,#interview-verdict p { white-space:pre-wrap; margin:7px 0; font-size:15px; line-height:1.7 }
+#interview-thread .interview-reply { background:#e2edff; color:#17448a; padding:10px 13px; border-radius:11px; margin:12px 0 0 }
+#interview-thread strong { font-weight:600; margin-right:6px }
+.interview-presets,#interview-choice>div { display:flex; gap:8px; flex-wrap:wrap }
+.interview-preset { padding:7px 10px; color:#315990; background:#f0f5ff; border-radius:9px; font-size:13px }
+.interview-preset:hover { background:#dceaff }
+#interview form { gap:11px }
+#interview .primary { align-self:flex-end; height:38px; font-size:14px }
+#interview-choice,#interview-letter { margin-top:18px; border-top:var(--border); padding-top:18px }
+#interview-choice p { margin:5px 0 10px }
+#interview-choice button { height:38px; font-size:14px; padding:0 12px }
+#interview-letter button[type=button] { color:var(--blue-ink); font-size:14px }
+#interview-verdict { border:1px solid #d3e3ff; border-radius:14px; padding:16px 19px; background:#f0f6ff }
+#interview-verdict b { color:#1750bf }
+.interview-foot { margin-top:18px }
+@media(max-width:690px) {
+  .contact-buttons:has([data-action=interview]) button { padding-inline:7px; gap:4px }
+  .contact-buttons:has([data-action=interview]) button:not([data-action=save]) svg { display:none }
+  #send-chat .chat-toolbar { justify-content:flex-start; gap:13px }
+  .interview-head,.interview-main { padding:16px }
+  #interview-thread article { padding:12px }
+}
+@media(max-width:380px) {
+  .contact-buttons:has([data-action=interview]) { gap:5px }
+  .contact-buttons:has([data-action=interview]) button { font-size:13px; padding-inline:6px }
+  #send-chat .chat-toolbar { gap:10px }
+  #send-chat .chat-toolbar button { font-size:12px; gap:3px }
+  #send-chat .chat-toolbar .line { width:14px; height:14px }
+}

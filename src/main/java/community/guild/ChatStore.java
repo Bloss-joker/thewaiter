@@ -137,12 +137,12 @@ class ChatStore {
         }
     }
 
-    private record Members(long applicant, long recruiter, long jobId, String title, boolean demo) {
+    record Members(long applicant, long recruiter, long jobId, String title, boolean demo) {
         long peer(long viewer) { return applicant == viewer ? recruiter : applicant; }
     }
 
     // Always scope to the current viewer, including the signaling and read-receipt routes.
-    private Members members(long viewer, long id, boolean lock) {
+    Members members(long viewer, long id, boolean lock) {
         return db.query("""
                 SELECT applicant_id, recruiter_id, job_id, title,
                     (SELECT token_hash IS NULL FROM guild_members WHERE id=c.recruiter_id) AS demo
@@ -177,8 +177,17 @@ class ChatStore {
     }
 
     private boolean hasWritten(long chat, long sender) {
-        return !db.queryForList("SELECT id FROM guild_messages WHERE chat_id=? AND sender_id=? LIMIT 1",
-                Long.class, chat, sender).isEmpty();
+        return !db.queryForList("""
+                SELECT m.id FROM guild_messages m WHERE m.chat_id=? AND m.sender_id=?
+                AND NOT EXISTS (SELECT 1 FROM guild_interview_notices n WHERE n.message_id=m.id) LIMIT 1
+                """, Long.class, chat, sender).isEmpty();
+    }
+
+    // Called within the interview transaction, holding the same chat lock as normal messages.
+    void interviewNotice(long chat, Members members, long sender, String text) {
+        Message message = append(chat, sender, members.peer(sender), "【反向面试】" + text,
+                false, System.currentTimeMillis());
+        db.update("INSERT INTO guild_interview_notices (message_id) VALUES (?)", message.id());
     }
 
     @Transactional

@@ -287,6 +287,7 @@ function contact(j) {
     <div><strong>${esc(j.contact||j.author)}</strong><span>${j.mine?'我的岗位':'岗位联系人'}</span></div>
     <div class="contact-buttons">${j.mine?saveButton(j):saveButton(j).replace('</button>',`${j.saved?'已收藏':'收藏'}</button>`)}
       ${j.mine?`<button type="button" class="secondary" data-action="employees">${icon('team')}员工列表</button>`:''}
+      ${j.mine?'':'<button type="button" class="secondary" data-action="interview">反向面试</button>'}
       <button class="primary" data-action="${j.mine?'inquiries':'chat'}">${icon('message')}${j.mine?'查看消息':'立即沟通'}</button></div>
   </div>`
 }
@@ -537,7 +538,7 @@ async function act(btn) {
   if (action==='about') return about()
   if (action==='retry') return boot()
   if (!state.ready) return toast('正在连接公会，请稍后再试')
-  if (['chat','inquiries','employees','save','like','edit','remove','remove-reply','profile','login'].includes(action)) {
+  if (['chat','interview','inquiries','employees','save','like','edit','remove','remove-reply','profile','login'].includes(action)) {
     if (!requireLogin(j ? '#job/'+j.id : location.hash)) return
   }
   switch(action) {
@@ -575,12 +576,13 @@ async function act(btn) {
     }
     case 'detail':
     case 'discuss': return openJob(j.id,action==='discuss')
+    case 'interview':
     case 'chat': {
       if ($('#reply')?.dataset.dirty && !await ask('离开讨论？','你还没有发出这条回复。','放弃回复')) return
       const chat=await api('chats','POST',{jobId:j.id})
       if(!btn.isConnected) return
       modal.close()
-      location.hash='messages/'+chat.id
+      location.hash='messages/'+chat.id+(action==='interview'?'/interview':'')
       return
     }
     case 'employees':
