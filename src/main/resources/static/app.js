@@ -3,6 +3,7 @@ import {createMessages} from './messages.js'
 import {mountForum} from './channel.js'
 import {mountResume} from './resume.js'
 import {mountLife} from './life.js'
+import {mountCompanies} from './companies.js'
 import {createAuth} from './auth.js'
 
 const $ = selector => document.querySelector(selector)
@@ -187,8 +188,8 @@ function requireLogin(destination) {
 const context={api,esc,ask,toast,time,show,heading,byline,state,tile,openJob,modal,requireLogin,signedIn:()=>auth.signedIn()}
 const messages=createMessages(context)
 const auth=createAuth(context)
-const pages={forum:mountForum,resume:mountResume,messages:messages.mount,life:mountLife}
-const privateRoute=/^#(?:messages|resume|life|saved|mine|publish)(?:\/|$)/
+const pages={forum:mountForum,resume:mountResume,messages:messages.mount,life:mountLife,companies:mountCompanies}
+const privateRoute=/^#(?:messages|resume|life|saved|mine|publish|companies\/(?:new|mine|\d+\/edit))(?:\/|$)/
 let controller
 function navigate() {
   if (state.ready && privateRoute.test(location.hash) && !auth.signedIn()) {
@@ -198,7 +199,7 @@ function navigate() {
     requireLogin(destination)
     return
   }
-  const [,page,world]=location.hash.match(/^#(worlds|saved|mine|home|forum|resume|messages|life)(?:\/(.+))?$/)||[]
+  const [,page,world]=location.hash.match(/^#(worlds|saved|mine|home|forum|resume|messages|life|companies)(?:\/(.+))?$/)||[]
   team.close()
   controller?.abort()
   controller=new AbortController()
@@ -372,6 +373,7 @@ function showJob(j,discuss=false) {
       <span>${icon('school')}${esc(j.education||'学历不限')}</span>
     </div>
     ${contact(j)}
+    <div class="job-company" hidden></div>
     <h3 class="jd-title">职位描述</h3>
     <p class="description">${esc(j.description)}</p>
     ${details(j)}
@@ -384,6 +386,12 @@ function showJob(j,discuss=false) {
       <textarea name="body" aria-label="回复内容" maxlength="1000" placeholder="说说你的想法…" required rows="1"></textarea>
       <button class="primary">回复</button>
     </form>`:'<button class="secondary" data-action="login">登录后回复</button>'}`,'detail')
+  const link=modal.querySelector('.job-company')
+  api('jobs/'+j.id+'/company').then(company=>{
+    if(!company||!link.isConnected)return
+    link.hidden=false
+    link.innerHTML=`<a href="#companies/${company.id}">${item(company.icon)}${esc(company.name)} · 进入公司</a>`
+  }).catch(()=>{}) // A company lookup must not block the job or its replies.
   if (discuss) {
     $('#reply textarea')?.focus({preventScroll:true})
     $('.thread').scrollIntoView({block:'start'})

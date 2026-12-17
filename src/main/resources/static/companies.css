@@ -1,0 +1,77 @@
+/* Leave space for the public company directory in the shared navigation. */
+@media(min-width:831px) and (max-width:1240px) {
+  .topbar nav,.topbar:has(#auth-open:not([hidden])) nav { gap:14px; margin-left:16px }
+  .topbar .utilities { gap:10px }
+  .topbar .search:not(.expanded) { max-width:165px }
+}
+@media(min-width:831px) and (max-width:930px) {
+  .topbar .publish-text { display:none }
+  .topbar .utilities .primary { padding:0 12px }
+}
+@media(max-width:370px) {
+  .topbar nav a { font-size:12px }
+}
+.job-company a,.co-back { display:inline-flex; align-items:center; gap:6px; font-size:14px; color:var(--blue-ink); margin-top:16px; overflow-wrap:anywhere }
+.job-company .pixel { width:26px; height:26px }
+.companies { overflow-wrap:anywhere }
+.companies h1 { font-size:clamp(22px,2.5vw,30px) }
+.companies h2 { font-size:19px }
+.companies h3 { font-size:18px; margin-bottom:5px }
+.companies small,.companies time { display:block; color:var(--muted); line-height:1.7; font-size:13px }
+.companies time::before { content:none }
+#personal { max-height:calc(100dvh - 84px); overflow-y:auto }
+.companies p,.companies blockquote { white-space:pre-wrap; color:#445471; line-height:1.8; margin:10px 0 }
+.companies .surface { padding:clamp(17px,2.1vw,28px); min-width:0 }
+.co-hero { margin-top:24px; background:linear-gradient(90deg,#ddf3ff 0%,#deeffff2 26%,#fff0 66%),url('/assets/sky.png') center 50%/cover; padding:clamp(23px,3.5vw,46px); border-radius:20px }
+.co-hero p { max-width:54%; color:#214571; margin:9px 0 19px }
+.co-hero .soft { background:white; box-shadow:0 3px #84badf }
+.co-directory { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); gap:18px }
+.co-card { display:flex; flex-direction:column; transition:.15s }
+.co-card:hover { border-color:#83afff; transform:translateY(-2px) }
+.co-card p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-bottom:20px }
+.co-card .space-between { margin-top:auto; color:var(--blue-ink); font-size:14px }
+.co-empty { text-align:center }
+.co-empty .pixel { width:90px; height:90px; margin:12px auto }
+.co-row { display:flex; gap:13px; align-items:center }
+.co-row>div,.co-row>span { min-width:0 }
+.co-profile { margin:18px 0; background:linear-gradient(115deg,white 54%,#ebf4ff) }
+.co-profile .co-row :is(a,button) { margin-left:auto; flex:none }
+.co-profile blockquote { padding:10px 15px; color:#2151ab; border-left:3px solid #719eff; background:#edf4ff }
+.co-columns { display:grid; gap:18px; grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr) }
+.co-columns>*,.co-columns section { min-width:0 }
+.co-columns section+section { margin-top:18px }
+.co-columns h2 { margin-bottom:12px }
+.co-columns form { align-items:end; margin:14px 0 }
+.co-columns textarea { width:100%; font-weight:400; background:#fafcff }
+.co-columns button.primary { height:36px; font-size:14px }
+.co-notice { padding:6px 0 13px; border-top:var(--border) }
+.co-notice time { display:inline }
+.co-notice button { font-size:13px; margin-left:8px; color:var(--blue) }
+.co-job { width:100%; padding:10px 0; text-align:left; justify-content:start; white-space:normal; font-weight:bold }
+.co-job small { font-weight:400 }
+.co-job .tile { width:44px; height:44px }
+.co-shelf { display:flex; gap:14px; font-size:13px; color:#74552f }
+.co-shelf div { text-align:center; padding:9px 0 7px; background:#fff6d9; border-radius:10px; border-bottom:4px solid #deb482; flex:1 }
+.co-shelf .pixel { width:45px; height:45px; margin:0 auto 5px }
+#company-history p { font-size:14px; border-left:3px solid #d6e5ff; padding-left:12px }
+#company-members .co-row,#company-stream .co-row { margin:10px 0; font-size:14px }
+#company-stream { max-height:365px; overflow:auto; margin-top:10px; padding:12px; background:var(--surface); border-radius:12px }
+#company-stream .co-row { align-items:start }
+#company-stream p { margin:0 }
+#company-stream time { display:inline }
+#company-editor { margin:20px auto; max-width:760px; gap:21px }
+#company-editor .co-picks { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:7px; margin-top:11px }
+.co-picks label { position:relative; cursor:pointer }
+.co-picks .tile { width:100%; height:auto; aspect-ratio:1; border-radius:9px }
+#company-editor .co-picks input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer }
+.co-picks input:is(:checked,:focus-visible)+.tile { outline:2px solid var(--blue); outline-offset:1px }
+.co-bind label { display:flex; gap:10px; margin:11px 0; align-items:center }
+#company-editor .co-bind input { width:18px; height:18px; flex:none; margin:0 }
+@media(max-width:760px) {
+  .co-hero { background-position:59% 50%; margin-top:15px }
+  .co-columns { display:flex; flex-direction:column }
+  .co-profile .co-row { display:grid; grid-template-columns:auto 1fr }
+  .co-profile .co-row :is(a,button) { grid-column:1/-1; width:100%; justify-content:center }
+  #company-editor .co-picks { grid-template-columns:repeat(6,minmax(0,1fr)); gap:9px }
+  .co-shelf { gap:5px }
+}
